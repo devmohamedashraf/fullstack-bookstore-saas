@@ -1,0 +1,12 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "wsl.exe",
+            "args": [
+                "/home/mohamed/.config/herd-lite/bin/php",
+                "/home/mohamed/projects/side-projects/laravel-bookstore-saas/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}

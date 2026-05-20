@@ -1,0 +1,15 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "mcp": {
+        "laravel-boost": {
+            "type": "local",
+            "enabled": true,
+            "command": [
+                "wsl.exe",
+                "/home/mohamed/.config/herd-lite/bin/php",
+                "/home/mohamed/projects/side-projects/laravel-bookstore-saas/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}

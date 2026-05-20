@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Database\Factories\BookFactory;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Book extends Model
+{
+    /** @use HasFactory<BookFactory> */
+    use HasFactory;
+
+    use HasUuids;
+
+    /**
+     * The attributes that are not mass-assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $guarded = [];
+
+    /**
+     * Get the order items for the book.
+     */
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Get the purchased listings of this book.
+     */
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(PurchasedBook::class);
+    }
+}
