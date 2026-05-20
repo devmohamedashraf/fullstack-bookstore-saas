@@ -9,14 +9,14 @@
         <a href="{{ route('home') }}" class="hover:text-foreground transition-colors">
             Home
         </a>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="h-3 w-3 md:h-3.5 md:w-3.5 text-muted-foreground/60 shrink-0">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none" class="text-muted-foreground/60 shrink-0">
+            <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <a href="{{ route('home') }}#browse" class="hover:text-foreground transition-colors">
             {{ $bookData['category'] }}
         </a>
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="h-3 w-3 md:h-3.5 md:w-3.5 text-muted-foreground/60 shrink-0">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none" class="text-muted-foreground/60 shrink-0">
+            <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <span class="truncate text-foreground font-medium">{{ $book->title }}</span>
     </nav>
@@ -36,25 +36,27 @@
                     <!-- Fallback Cover with Stable Pastels -->
                     <div class="w-full h-full {{ $bookData['pastel']['bg'] }} flex flex-col justify-between p-8">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-bold uppercase tracking-widest {{ $bookData['pastel']['text'] }}">Paperback Press</span>
+                            <span class="text-[10px] font-bold tracking-widest {{ $bookData['pastel']['text'] }}">Paperback Press</span>
                             <span class="{{ $bookData['pastel']['text'] }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+                                <!-- Hugeicons: book-02 (Stroke Rounded) -->
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none">
+                                    <path d="M19 22H7.5C5.01472 22 3 19.9853 3 17.5V6.5C3 4.01472 5.01472 2 7.5 2H19V22Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                                    <path d="M19 15H7.5C6.11929 15 5 16.1193 5 17.5C5 18.8807 6.11929 20 7.5 20H19V15Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
                                 </svg>
                             </span>
                         </div>
                         <div class="my-auto py-6">
-                            <h2 class="font-serif text-2xl md:text-3xl leading-tight {{ $bookData['pastel']['text'] }}">
+                            <h2 class="text-2xl md:text-3xl font-bold leading-tight {{ $bookData['pastel']['text'] }}">
                                 {{ $book->title }}
                             </h2>
                             <p class="text-sm font-medium mt-3 opacity-90 {{ $bookData['pastel']['text'] }}">by {{ $book->author }}</p>
                         </div>
-                        <div class="text-[10px] font-bold tracking-widest uppercase opacity-70 {{ $bookData['pastel']['text'] }}">Original Publication</div>
+                        <div class="text-[10px] font-bold tracking-widest opacity-70 {{ $bookData['pastel']['text'] }}">Original Publication</div>
                     </div>
                 @endif
 
                 @if($bookData['hasPurchased'])
-                    <div class="absolute top-3 left-3 bg-emerald-600 text-white font-bold text-[10px] uppercase tracking-widest px-3 py-1 rounded-full shadow-md">
+                    <div class="absolute top-3 left-3 bg-emerald-600 text-white font-bold text-[10px] tracking-widest px-3 py-1 rounded-full shadow-md">
                         Owned
                     </div>
                 @endif
@@ -63,8 +65,8 @@
 
         <!-- Right Column: Meta Information & Transaction Cards -->
         <div class="flex flex-col">
-            <p class="text-xs uppercase tracking-wider text-brand font-semibold">{{ $bookData['category'] }}</p>
-            <h1 class="mt-2 font-serif text-3xl leading-[1.1] tracking-tight md:text-5xl text-foreground">{{ $book->title }}</h1>
+            <p class="text-xs tracking-wider text-brand font-semibold">{{ $bookData['category'] }}</p>
+            <h1 class="mt-2 text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl text-foreground">{{ $book->title }}</h1>
             <p class="mt-2 text-base text-muted-foreground">
                 by <span class="text-foreground font-medium">{{ $book->author }}</span>
             </p>
@@ -103,9 +105,11 @@
             <div class="mt-8 flex flex-wrap items-center gap-3">
                 @if($bookData['hasPurchased'])
                     <a href="{{ $bookData['downloadUrl'] }}" 
-                       class="inline-flex h-11 items-center justify-center rounded-full bg-emerald-700 px-8 text-sm font-semibold text-white hover:bg-emerald-800 transition-colors gap-2 shadow-sm cursor-pointer">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                        class="inline-flex h-11 items-center justify-center rounded-full bg-emerald-700 px-8 text-sm font-semibold text-white hover:bg-emerald-800 transition-colors gap-2 shadow-sm cursor-pointer">
+                        <!-- Hugeicons: download-04 (Stroke Rounded) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none">
+                            <path d="M12 15L12 3M12 15L8 11M12 15L16 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M3 16V17C3 19.2091 4.79086 21 7 21H17C19.2091 21 21 19.2091 21 17V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                         Download Ebook
                     </a>
@@ -120,39 +124,48 @@
 
                 <!-- UI actions with hover micro-interactions -->
                 <button type="button" aria-label="Save to wishlist" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground/75 hover:bg-muted hover:text-brand transition-colors cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                    <!-- Hugeicons: favourite (Stroke Rounded) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none">
+                        <path d="M19.4672 11.4968L12 18.7362L4.53277 11.4968C3.12591 10.1331 3.1259 7.92218 4.53277 6.55848C5.93963 5.19478 8.22415 5.19478 9.63102 6.55848L12 8.85413L14.369 6.55848C15.7758 5.19478 18.0604 5.19478 19.4672 6.55848C20.8741 7.92218 20.8741 10.1331 19.4672 11.4968Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
                     </svg>
                 </button>
                 <button type="button" aria-label="Share" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground/75 hover:bg-muted hover:text-foreground transition-colors cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 1 0 3.935-2.186 2.25 2.25 0 0 0-3.935 2.186zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185z" />
+                    <!-- Hugeicons: share-01 (Stroke Rounded) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none">
+                        <circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="2"/>
+                        <path d="M8.59 13.51L15.41 17.49M15.41 6.51L8.59 10.49" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
             </div>
 
-            <!-- Features Cards -->
+            <!-- Digital Product Features -->
             <div class="mt-8 grid gap-4 sm:grid-cols-2">
                 <div class="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 transition-all duration-300 hover:shadow-xs">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124l-.321-5.128a2.25 2.25 0 0 0-2.236-2.114H14.88c-.93 0-1.823-.326-2.522-.921l-1.282-1.099a2.25 2.25 0 0 0-1.428-.512H5.25a2.25 2.25 0 0 0-2.25 2.25V14.25m16.5 0h-3m-3 0h-3m-3 0H3m16.5 0L19 9.5a1.5 1.5 0 0 0-1.5-1.5h-3a1.5 1.5 0 0 0-1.5 1.5v4.75" />
+                        <!-- Hugeicons: download-04 (Stroke Rounded) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none">
+                            <path d="M12 15L12 3M12 15L8 11M12 15L16 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M3 16V17C3 19.2091 4.79086 21 7 21H17C19.2091 21 21 19.2091 21 17V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-foreground">Free shipping</p>
-                        <p class="text-xs text-muted-foreground">On orders over $35</p>
+                        <p class="text-sm font-medium text-foreground">Instant download</p>
+                        <p class="text-xs text-muted-foreground">Access immediately after purchase</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 transition-all duration-300 hover:shadow-xs">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" class="h-5 w-5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 0 0-3.7-3.7 48.656 48.656 0 0 0-7.324 0 4.006 4.006 0 0 0-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 0 0 3.7 3.7 48.656 48.656 0 0 0 7.324 0 4.006 4.006 0 0 0 3.7-3.7c.017-.22.032-.441.046-.662M7.5 12l-3 3m3-3l3 3" />
+                        <!-- Hugeicons: shield-01 (Stroke Rounded) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none">
+                            <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-foreground">30-day returns</p>
-                        <p class="text-xs text-muted-foreground">No questions asked</p>
+                        <p class="text-sm font-medium text-foreground">Lifetime access</p>
+                        <p class="text-xs text-muted-foreground">Yours forever, no expiration</p>
                     </div>
                 </div>
             </div>
@@ -218,27 +231,29 @@
                                         <!-- Fallback Cover with Stable Pastels -->
                                         <div class="w-full h-full {{ $item['pastel']['bg'] }} flex flex-col justify-between p-4">
                                             <div class="flex items-center justify-between">
-                                                <span class="text-[7px] font-bold uppercase tracking-widest {{ $item['pastel']['text'] }}">Paperback</span>
+                                                <span class="text-[7px] font-bold tracking-widest {{ $item['pastel']['text'] }}">Paperback</span>
                                                 <span class="{{ $item['pastel']['text'] }}">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
+                                                    <!-- Hugeicons: book-02 (Stroke Rounded) -->
+                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none">
+                                                        <path d="M19 22H7.5C5.01472 22 3 19.9853 3 17.5V6.5C3 4.01472 5.01472 2 7.5 2H19V22Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                                                        <path d="M19 15H7.5C6.11929 15 5 16.1193 5 17.5C5 18.8807 6.11929 20 7.5 20H19V15Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
                                                     </svg>
                                                 </span>
                                             </div>
                                             <div class="my-auto py-2">
-                                                <h3 class="font-serif text-sm leading-tight {{ $item['pastel']['text'] }} line-clamp-3">
+                                                <h3 class="text-sm font-semibold leading-tight {{ $item['pastel']['text'] }} line-clamp-3">
                                                     {{ $itemModel->title }}
                                                 </h3>
                                                 <p class="text-[10px] mt-1 opacity-80 {{ $item['pastel']['text'] }}">by {{ $itemModel->author }}</p>
                                             </div>
-                                            <div class="text-[7px] font-semibold tracking-widest uppercase opacity-60 {{ $item['pastel']['text'] }}">Original Manual</div>
+                                            <div class="text-[7px] font-semibold tracking-widest opacity-60 {{ $item['pastel']['text'] }}">Original Manual</div>
                                         </div>
                                     @endif
                                 </div>
 
                                 <!-- Card text details -->
                                 <div class="mt-3">
-                                    <p class="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{{ $item['category'] }}</p>
+                                    <p class="text-[10px] font-semibold text-muted-foreground tracking-wide">{{ $item['category'] }}</p>
                                     <h3 class="mt-0.5 truncate text-sm font-medium text-foreground" title="{{ $itemModel->title }}">{{ $itemModel->title }}</h3>
                                     <p class="truncate text-xs text-muted-foreground">by {{ $itemModel->author }}</p>
                                 </div>
@@ -256,9 +271,11 @@
                                 <div>
                                     @if($item['hasPurchased'])
                                         <a href="{{ $item['downloadUrl'] }}" 
-                                           class="inline-flex h-8 items-center justify-center rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 transition-colors gap-1 cursor-pointer">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                            class="inline-flex h-8 items-center justify-center rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 transition-colors gap-1 cursor-pointer">
+                                            <!-- Hugeicons: download-04 (Stroke Rounded) -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none">
+                                                <path d="M12 15L12 3M12 15L8 11M12 15L16 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <path d="M3 16V17C3 19.2091 4.79086 21 7 21H17C19.2091 21 21 19.2091 21 17V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                             </svg>
                                             Get
                                         </a>

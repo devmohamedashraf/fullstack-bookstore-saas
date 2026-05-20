@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('visitor can browse books on the homepage', function () {
     $book = Book::factory()->create([
@@ -22,9 +23,12 @@ test('visitor can browse books on the homepage', function () {
     $response = $this->get('/');
 
     $response->assertSuccessful();
-    $response->assertSee('Advanced Laravel SaaS Systems');
-    $response->assertSee('Alexander The Great');
-    $response->assertSee('$29.00');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Home')
+        ->where('processedBooks.0.model.title', 'Advanced Laravel SaaS Systems')
+        ->where('processedBooks.0.model.author', 'Alexander The Great')
+        ->where('processedBooks.0.model.price_minor_units', 2900)
+    );
 });
 
 test('visitor is redirected to login when attempting checkout', function () {
@@ -195,13 +199,12 @@ test('visitor can view book details page', function () {
     $response = $this->get(route('books.show', ['book' => $book]));
 
     $response->assertSuccessful();
-    $response->assertSee('Deep Dive into Systems Architecture');
-    $response->assertSee('A. Architect');
-    $response->assertSee('$45.00');
-    $response->assertSee('Product details');
-    $response->assertSee('Pages');
-    $response->assertSee('ISBN');
-    $response->assertSee('Buy now');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Books/Show')
+        ->where('book.title', 'Deep Dive into Systems Architecture')
+        ->where('book.author', 'A. Architect')
+        ->where('book.price_minor_units', 4500)
+    );
 });
 
 test('user sees download link instead of buy button on details page if book is purchased', function () {
@@ -220,9 +223,12 @@ test('user sees download link instead of buy button on details page if book is p
     $response = $this->actingAs($user)->get(route('books.show', ['book' => $book]));
 
     $response->assertSuccessful();
-    $response->assertSee('Owned SaaS Systems Handbook');
-    $response->assertSee('Download Ebook');
-    $response->assertDontSee('Buy now');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Books/Show')
+        ->where('book.title', 'Owned SaaS Systems Handbook')
+        ->where('bookData.hasPurchased', true)
+        ->where('bookData.downloadUrl', fn ($url) => ! empty($url))
+    );
 });
 
 test('details page displays related books', function () {
@@ -233,7 +239,9 @@ test('details page displays related books', function () {
     $response = $this->get(route('books.show', ['book' => $book]));
 
     $response->assertSuccessful();
-    // Since we pad with other books to guarantee a full list of recommendations (4 books), the other books should be visible.
-    $response->assertSee('Related Volume I');
-    $response->assertSee('Related Volume II');
+    $response->assertInertia(fn (Assert $page) => $page
+        ->component('Books/Show')
+        ->where('related.0.model.title', 'Related Volume I')
+        ->where('related.1.model.title', 'Related Volume II')
+    );
 });

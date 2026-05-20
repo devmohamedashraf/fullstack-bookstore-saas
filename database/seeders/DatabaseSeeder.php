@@ -8,22 +8,101 @@ use App\Models\Book;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Seed the application's database with real books.
      */
     public function run(): void
     {
         // 1. Create Default Admin User
-        User::factory()->create([
-            'name' => 'Admin User',
-            'email' => 'admin@example.com',
-            'password' => Hash::make('password'),
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'Admin User',
+                'password' => Hash::make('password'),
+            ]
+        );
 
-        // 2. Create 15 Beautiful Fake Books
-        Book::factory()->count(15)->create();
+        // 2. Clear existing books to seed clean, realistic records
+        Book::query()->delete();
+
+        // 3. Perfect hand-picked real-world, high-value developer/architect publications
+        $realBooks = [
+            [
+                'title' => 'Designing Data-Intensive Applications',
+                'author' => 'Martin Kleppmann',
+                'description' => 'The definitive guide to understanding the systems design patterns that power modern high-scale applications. Dive deep into replication, partitioning, transactions, consensus, batch processing, and stream processing. Essential reading for system architects, principal engineers, and backend developers scaling databases.',
+                'price_minor_units' => 3999, // $39.99
+            ],
+            [
+                'title' => 'Refactoring: Improving the Design of Existing Code',
+                'author' => 'Martin Fowler',
+                'description' => 'A classic handbook on software design. Learn how to identify code smells, restructure legacy systems safely without changing behavior, and apply step-by-step refactoring patterns. Covers clean coding principles, decomposition, composing methods, and moving features between objects to build highly maintainable software.',
+                'price_minor_units' => 2999, // $29.99
+            ],
+            [
+                'title' => 'Clean Code: A Handbook of Agile Software Craftsmanship',
+                'author' => 'Robert C. Martin',
+                'description' => 'Even bad code can function. But if code isn\'t clean, it can bring a development organization to its knees. Master clean naming, functions, objects, data structures, error handling, formatting, and unit testing. Build systems with craftsmanship and elegance that last years in production.',
+                'price_minor_units' => 2499, // $24.99
+            ],
+            [
+                'title' => 'Patterns of Enterprise Application Architecture',
+                'author' => 'Martin Fowler',
+                'description' => 'The ultimate reference for constructing solid enterprise systems. Detail-rich architectural guide mapping out common solutions to complex data representation, concurrency, session states, and distribution. Includes structural patterns, data source architectural patterns, and object-relational mapping designs.',
+                'price_minor_units' => 4999, // $49.99
+            ],
+            [
+                'title' => 'Laravel Queues in Action',
+                'author' => 'Mohamed Said',
+                'description' => 'Unlock the full potential of Laravel\'s queue system. Discover how to handle high-traffic workloads, manage complex multi-step asynchronous processes, configure rate limits, design circuit breakers, and implement robust failure recovery. Learn real-world backend architectural secrets from a core Laravel developer.',
+                'price_minor_units' => 1999, // $19.99
+            ],
+            [
+                'title' => 'Architecture Patterns with Python',
+                'author' => 'Harry Percival & Bob Gregory',
+                'description' => 'A practical guide to building robust, domain-driven systems in modern software. Explores Domain-Driven Design (DDD), Repository Pattern, Service Layer, Unit of Work, and Event-Driven Architectures. Perfect for developers moving away from simplistic active-record scripts to enterprise-grade architectures.',
+                'price_minor_units' => 3499, // $34.99
+            ],
+            [
+                'title' => 'Domain-Driven Design: Tackling Complexity in Software',
+                'author' => 'Eric Evans',
+                'description' => 'The seminal blueprint for designing software based on domain models. Learn how to structure complex models, establish bounded contexts, build ubiquitous languages, and design aggregates, entities, and value objects. Align technical software implementation with business strategic goals.',
+                'price_minor_units' => 4499, // $44.99
+            ],
+            [
+                'title' => 'Working Effectively with Legacy Code',
+                'author' => 'Michael Feathers',
+                'description' => 'Practical strategies for working with and modifying large, untested codebases. Learn how to introduce seam points to isolate dependencies, write test harnesses for legacy structures, break tight coupling, and add new features safely without breaking existing business-critical flows.',
+                'price_minor_units' => 3299, // $32.99
+            ],
+            [
+                'title' => 'Kubernetes up and Running',
+                'author' => 'Kelsey Hightower',
+                'description' => 'Learn how to build, deploy, and scale containerized production applications using Kubernetes. Explores pods, services, replica sets, deployments, ingress controllers, persistent storage, and cluster administration. Complete with real-world deployment patterns and cloud-native architecture best practices.',
+                'price_minor_units' => 2799, // $27.99
+            ],
+            [
+                'title' => 'The Pragmatic Programmer',
+                'author' => 'Andrew Hunt & David Thomas',
+                'description' => 'A timeless collection of career advice, technical principles, and architectural wisdom. Covers software modularity, critical thinking, dry principles, prototyping, tracer bullets, refactoring, code aesthetics, and automation. Build a fulfilling career and write timeless, outstanding code.',
+                'price_minor_units' => 2999, // $29.99
+            ],
+        ];
+
+        foreach ($realBooks as $bookData) {
+            Book::create([
+                'title' => $bookData['title'],
+                'slug' => Str::slug($bookData['title']),
+                'author' => $bookData['author'],
+                'description' => $bookData['description'],
+                'price_minor_units' => $bookData['price_minor_units'],
+                'cover_image_path' => null,
+                'private_file_path' => 'books/private/sample.pdf',
+            ]);
+        }
     }
 }

@@ -10,20 +10,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class AuthController extends Controller
 {
     /**
      * Show the login form.
      */
-    public function showLogin(): View|RedirectResponse
+    public function showLogin(): Response|RedirectResponse
     {
         if (Auth::check()) {
             return redirect()->route('home');
         }
 
-        return view('auth.login');
+        return Inertia::render('Auth/Login');
     }
 
     /**
@@ -50,13 +51,13 @@ class AuthController extends Controller
     /**
      * Show the registration form.
      */
-    public function showRegister(): View|RedirectResponse
+    public function showRegister(): Response|RedirectResponse
     {
         if (Auth::check()) {
             return redirect()->route('home');
         }
 
-        return view('auth.register');
+        return Inertia::render('Auth/Register');
     }
 
     /**

@@ -34,7 +34,7 @@
 
         <!-- Order details summary card -->
         <div class="border border-border bg-background/50 rounded-xl p-6 text-left mb-8 flex flex-col gap-3">
-            <h3 class="text-[10px] font-bold uppercase tracking-widest text-muted-foreground border-b border-border pb-2 mb-1">Receipt Summary</h3>
+            <h3 class="text-[10px] font-bold tracking-widest text-muted-foreground border-b border-border pb-2 mb-1">Receipt Summary</h3>
             <div class="flex justify-between text-sm">
                 <span class="text-muted-foreground">Order ID:</span>
                 <span class="font-mono text-foreground text-xs select-all">{{ $order->id }}</span>
@@ -54,9 +54,9 @@
             <div class="flex justify-between text-sm items-center mt-1 border-t border-border/60 pt-3">
                 <span class="text-muted-foreground">Status:</span>
                 @if($isUnlocked || $order->status === 'completed')
-                    <span class="px-2.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-widest bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">Completed</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[9px] font-semibold tracking-widest bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">Completed</span>
                 @else
-                    <span class="px-2.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-widest bg-muted text-muted-foreground border border-border">Pending</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[9px] font-semibold tracking-widest bg-muted text-muted-foreground border border-border">Pending</span>
                 @endif
             </div>
         </div>

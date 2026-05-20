@@ -12,7 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class CheckoutController extends Controller
 {
@@ -106,7 +107,7 @@ class CheckoutController extends Controller
     /**
      * Display a premium order success page.
      */
-    public function success(Request $request): View|RedirectResponse
+    public function success(Request $request): Response|RedirectResponse
     {
         $sessionId = $request->query('session_id');
 
@@ -134,11 +135,55 @@ class CheckoutController extends Controller
             );
         }
 
-        return view('checkout.success', [
-            'order' => $order,
-            'book' => $book,
+        // We also need raw books array for the search catalog in layout
+        $allBooks = Book::all()->map(fn (Book $b) => [
+            'id' => $b->id,
+            'title' => $b->title,
+            'author' => $b->author,
+            'slug' => $b->slug,
+            'description' => $b->description,
+            'price_minor_units' => $b->price_minor_units,
+            'cover_image_path' => $b->cover_image_path,
+            'cover_image_url' => $b->cover_image_path ? \Storage::disk('public')->url($b->cover_image_path) : null,
+        ])->all();
+
+        return Inertia::render('Checkout/Success', [
+            'order' => [
+                'id' => $order->id,
+                'user_id' => $order->user_id,
+                'stripe_checkout_session_id' => $order->stripe_checkout_session_id,
+                'amount_minor_units' => $order->amount_minor_units,
+                'status' => $order->status,
+                'items' => $order->items->map(fn ($item) => [
+                    'id' => $item->id,
+                    'order_id' => $item->order_id,
+                    'book_id' => $item->book_id,
+                    'price_minor_units' => $item->price_minor_units,
+                    'book' => [
+                        'id' => $item->book->id,
+                        'title' => $item->book->title,
+                        'author' => $item->book->author,
+                        'slug' => $item->book->slug,
+                        'description' => $item->book->description,
+                        'price_minor_units' => $item->book->price_minor_units,
+                        'cover_image_path' => $item->book->cover_image_path,
+                        'cover_image_url' => $item->book->cover_image_path ? \Storage::disk('public')->url($item->book->cover_image_path) : null,
+                    ],
+                ])->all(),
+            ],
+            'book' => $book ? [
+                'id' => $book->id,
+                'title' => $book->title,
+                'author' => $book->author,
+                'slug' => $book->slug,
+                'description' => $book->description,
+                'price_minor_units' => $book->price_minor_units,
+                'cover_image_path' => $book->cover_image_path,
+                'cover_image_url' => $book->cover_image_path ? \Storage::disk('public')->url($book->cover_image_path) : null,
+            ] : null,
             'isUnlocked' => $isUnlocked,
             'downloadUrl' => $downloadUrl,
+            'books' => $allBooks,
         ]);
     }
 }

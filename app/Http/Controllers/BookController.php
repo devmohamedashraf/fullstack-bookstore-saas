@@ -7,14 +7,15 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class BookController extends Controller
 {
     /**
      * Handle display of a book's detail page.
      */
-    public function __invoke(Request $request, Book $book): View
+    public function __invoke(Request $request, Book $book): Response
     {
         $bookData = $this->processBookData($book);
 
@@ -39,24 +40,44 @@ class BookController extends Controller
             $related = $related->concat($nonMatchingBooks)->values();
         }
 
-        return view('books.show', [
-            'book' => $book,
+        // We also need raw books array for the search catalog in layout
+        $allBooks = Book::all()->map(fn (Book $b) => [
+            'id' => $b->id,
+            'title' => $b->title,
+            'author' => $b->author,
+            'slug' => $b->slug,
+            'description' => $b->description,
+            'price_minor_units' => $b->price_minor_units,
+            'cover_image_path' => $b->cover_image_path,
+            'cover_image_url' => $b->cover_image_path ? \Storage::disk('public')->url($b->cover_image_path) : null,
+        ])->all();
+
+        return Inertia::render('Books/Show', [
+            'book' => [
+                'id' => $book->id,
+                'title' => $book->title,
+                'author' => $book->author,
+                'slug' => $book->slug,
+                'description' => $book->description,
+                'price_minor_units' => $book->price_minor_units,
+                'cover_image_path' => $book->cover_image_path,
+                'cover_image_url' => $book->cover_image_path ? \Storage::disk('public')->url($book->cover_image_path) : null,
+            ],
             'bookData' => $bookData,
-            'related' => $related,
+            'related' => $related->all(),
+            'books' => $allBooks,
         ]);
     }
 
     /**
      * Helper to stably compute editorial metadata and styles for a Book model based on its ID's CRC32 hash.
      *
-     * @param Book $book
-     * @param bool $checkPurchased
      * @return array<string, mixed>
      */
     private function processBookData(Book $book, bool $checkPurchased = true): array
     {
-        $crc = crc32($book->id);
-        $categoriesList = ['Fiction', 'Essays', 'Mystery', 'Sci-Fi', 'Memoir', 'Poetry', 'Lifestyle'];
+        $crc = crc32((string) $book->id);
+        $categoriesList = ['Systems Design', 'Software Engineering', 'Clean Code', 'Web Architecture', 'DevOps'];
         $pastels = [
             ['bg' => 'bg-[#faf6f0]', 'text' => 'text-[#8b3a2b]', 'badge' => 'bg-[#8b3a2b]/10 text-[#8b3a2b]', 'icon' => 'text-[#8b3a2b]'], // warm cream & rust
             ['bg' => 'bg-[#f4ebe8]', 'text' => 'text-[#4a3b32]', 'badge' => 'bg-[#4a3b32]/10 text-[#4a3b32]', 'icon' => 'text-[#4a3b32]'], // soft terracotta
@@ -87,15 +108,24 @@ class BookController extends Controller
         // Product specifications
         $pages = 180 + ($crc % 450);
         $publisher = ['Scribe Publishing', 'Paperback Classics', 'DevManuals Press', 'SystemDesign Ltd', 'Codex Publications'][$crc % 5];
-        $isbn = '978-3-16-' . str_pad((string) ($crc % 1000000), 6, '0', STR_PAD_LEFT);
+        $isbn = '978-3-16-'.str_pad((string) ($crc % 1000000), 6, '0', STR_PAD_LEFT);
 
         return [
-            'model' => $book,
+            'model' => [
+                'id' => $book->id,
+                'title' => $book->title,
+                'author' => $book->author,
+                'slug' => $book->slug,
+                'description' => $book->description,
+                'price_minor_units' => $book->price_minor_units,
+                'cover_image_path' => $book->cover_image_path,
+                'cover_image_url' => $book->cover_image_path ? \Storage::disk('public')->url($book->cover_image_path) : null,
+            ],
             'category' => $category,
             'pastel' => $pastel,
             'rating' => $rating,
             'reviews' => $reviews,
-            'oldPrice' => $oldPrice,
+            'oldPrice' => $oldPrice ? (int) $oldPrice : null,
             'hasPurchased' => $hasPurchased,
             'downloadUrl' => $downloadUrl,
             'pages' => $pages,
