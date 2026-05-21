@@ -52,7 +52,7 @@ class BookController extends Controller
             'cover_image_url' => $b->cover_image_path ? \Storage::disk('public')->url($b->cover_image_path) : null,
         ])->all();
 
-        return Inertia::render('Books/Show', [
+        return Inertia::render('books/show', [
             'book' => [
                 'id' => $book->id,
                 'title' => $book->title,

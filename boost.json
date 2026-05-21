@@ -15,8 +15,10 @@
     ],
     "sail": false,
     "skills": [
+        "cashier-stripe-development",
         "laravel-best-practices",
         "pest-testing",
+        "inertia-react-development",
         "tailwindcss-development"
     ]
 }

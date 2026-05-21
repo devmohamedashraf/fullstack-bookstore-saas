@@ -1,28 +1,10 @@
 import { useEffect } from "react";
 import { Head, Link } from "@inertiajs/react";
-import AppLayout from "@/layouts/AppLayout";
+import AppLayout from "@/layouts/app-layout";
 import { Button } from "@/components/ui/button";
 import type { Order, Book } from "@/types";
-
-/* ─── Icons ─── */
-
-const SuccessIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-7 h-7">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-    </svg>
-);
-
-const SpinnerIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-7 h-7 animate-spin">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-    </svg>
-);
-
-const DownloadIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-4 h-4">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-    </svg>
-);
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Tick02Icon, Download01Icon } from "@hugeicons/core-free-icons";
 
 /* ─── Props ─── */
 
@@ -55,7 +37,7 @@ function Success({ order, book, isUnlocked, downloadUrl }: SuccessProps) {
                     {isUnlocked ? (
                         <>
                             <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-600">
-                                <SuccessIcon />
+                                <HugeiconsIcon icon={Tick02Icon} size={28} strokeWidth={2.5} />
                             </div>
                             <h1 className="font-serif text-3xl text-foreground tracking-tight mb-3">
                                 Thank You for Your Purchase!
@@ -66,8 +48,8 @@ function Success({ order, book, isUnlocked, downloadUrl }: SuccessProps) {
                         </>
                     ) : (
                         <>
-                            <div className="w-16 h-16 bg-primary/5 border border-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 text-foreground animate-pulse">
-                                <SpinnerIcon />
+                            <div className="w-16 h-16 bg-primary/5 border border-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 text-foreground">
+                                <span className="h-7 w-7 animate-spin rounded-full border-2 border-current border-t-transparent" />
                             </div>
                             <h1 className="font-serif text-3xl text-foreground tracking-tight mb-3">
                                 Securing Your Order...
@@ -122,16 +104,15 @@ function Success({ order, book, isUnlocked, downloadUrl }: SuccessProps) {
                     {/* Actions */}
                     <div className="flex flex-col gap-3">
                         {isUnlocked && downloadUrl ? (
-                            <Button variant="success" className="w-full rounded-full" asChild>
-                                <a href={downloadUrl}>
-                                    <DownloadIcon />
-                                    Download Secure Ebook (PDF/EPUB)
-                                </a>
+                            <Button variant="success" className="w-full rounded-full" render={<a href={downloadUrl} />}>
+                                <HugeiconsIcon icon={Download01Icon} size={16} strokeWidth={1.5} className="mr-2" />
+                                Download Secure Ebook (PDF/EPUB)
                             </Button>
                         ) : (
                             <Button
                                 onClick={() => window.location.reload()}
                                 className="w-full rounded-full"
+                                variant="secondary"
                             >
                                 Refresh Page
                             </Button>
@@ -139,7 +120,7 @@ function Success({ order, book, isUnlocked, downloadUrl }: SuccessProps) {
 
                         <Link
                             href="/"
-                            className="text-sm font-semibold text-muted-foreground hover:text-brand transition-colors mt-4 block"
+                            className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors mt-4 block"
                         >
                             Return to Bookstore Home
                         </Link>

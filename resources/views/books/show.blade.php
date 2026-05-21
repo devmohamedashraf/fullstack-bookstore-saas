@@ -65,7 +65,7 @@
 
         <!-- Right Column: Meta Information & Transaction Cards -->
         <div class="flex flex-col">
-            <p class="text-xs tracking-wider text-brand font-semibold">{{ $bookData['category'] }}</p>
+            <p class="text-xs tracking-wider text-primary font-semibold">{{ $bookData['category'] }}</p>
             <h1 class="mt-2 text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl text-foreground">{{ $book->title }}</h1>
             <p class="mt-2 text-base text-muted-foreground">
                 by <span class="text-foreground font-medium">{{ $book->author }}</span>
@@ -76,7 +76,7 @@
                 <div class="flex items-center" aria-label="Rated {{ number_format($bookData['rating'], 1) }} out of 5">
                     @for($i = 0; $i < 5; $i++)
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" 
-                             class="h-4 w-4 {{ $i < round($bookData['rating']) ? 'text-brand' : 'text-border' }}">
+                             class="h-4 w-4 {{ $i < round($bookData['rating']) ? 'text-primary' : 'text-border' }}">
                             <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" clip-rule="evenodd" />
                         </svg>
                     @endfor
@@ -90,7 +90,7 @@
                 <span class="text-3xl font-semibold tracking-tight text-foreground">${{ number_format($book->price_minor_units / 100, 2) }}</span>
                 @if($bookData['oldPrice'])
                     <span class="text-base text-muted-foreground line-through">${{ number_format($bookData['oldPrice'] / 100, 2) }}</span>
-                    <span class="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">
+                    <span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
                         Save {{ round((($bookData['oldPrice'] - $book->price_minor_units) / $bookData['oldPrice']) * 100) }}%
                     </span>
                 @endif
@@ -116,14 +116,14 @@
                 @else
                     <form action="{{ route('checkout.start', ['book' => $book]) }}" method="POST" class="inline">
                         @csrf
-                        <button type="submit" class="inline-flex h-11 items-center justify-center rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm cursor-pointer border-none">
+                        <button type="submit" class="inline-flex h-11 items-center justify-center rounded-full bg-secondary px-8 text-sm font-semibold text-secondary-foreground hover:bg-secondary/90 transition-colors shadow-sm cursor-pointer border-none">
                             Buy now
                         </button>
                     </form>
                 @endif
 
                 <!-- UI actions with hover micro-interactions -->
-                <button type="button" aria-label="Save to wishlist" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground/75 hover:bg-muted hover:text-brand transition-colors cursor-pointer">
+                <button type="button" aria-label="Save to wishlist" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground/75 hover:bg-muted hover:text-primary transition-colors cursor-pointer">
                     <!-- Hugeicons: favourite (Stroke Rounded) -->
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none">
                         <path d="M19.4672 11.4968L12 18.7362L4.53277 11.4968C3.12591 10.1331 3.1259 7.92218 4.53277 6.55848C5.93963 5.19478 8.22415 5.19478 9.63102 6.55848L12 8.85413L14.369 6.55848C15.7758 5.19478 18.0604 5.19478 19.4672 6.55848C20.8741 7.92218 20.8741 10.1331 19.4672 11.4968Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
@@ -143,7 +143,7 @@
             <!-- Digital Product Features -->
             <div class="mt-8 grid gap-4 sm:grid-cols-2">
                 <div class="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 transition-all duration-300 hover:shadow-xs">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                         <!-- Hugeicons: download-04 (Stroke Rounded) -->
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none">
                             <path d="M12 15L12 3M12 15L8 11M12 15L16 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -156,7 +156,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 transition-all duration-300 hover:shadow-xs">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                         <!-- Hugeicons: shield-01 (Stroke Rounded) -->
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none">
                             <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
@@ -205,7 +205,7 @@
                 </div>
                 <a
                     href="{{ route('home') }}#browse"
-                    class="hidden text-sm font-medium text-brand hover:underline sm:inline"
+                    class="hidden text-sm font-medium text-primary hover:underline sm:inline"
                 >
                     View all
                 </a>
@@ -282,7 +282,7 @@
                                     @else
                                         <form action="{{ route('checkout.start', ['book' => $itemModel]) }}" method="POST">
                                             @csrf
-                                            <button type="submit" class="inline-flex h-8 items-center justify-center rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 transition-colors cursor-pointer border-none">
+                                            <button type="submit" class="inline-flex h-8 items-center justify-center rounded-full bg-secondary hover:bg-secondary/90 text-secondary-foreground text-xs font-semibold px-4 transition-colors cursor-pointer border-none">
                                                 Buy Now
                                             </button>
                                         </form>

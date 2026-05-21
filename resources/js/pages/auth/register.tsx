@@ -1,37 +1,15 @@
+import { useState } from "react";
 import { Head, Link, useForm } from "@inertiajs/react";
-import AppLayout from "@/layouts/AppLayout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-
-/* ─── Icons ─── */
-
-const UserIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none">
-        <path d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2Z" stroke="currentColor" strokeWidth="2" />
-        <path d="M4.271 18.3457C4.271 18.3457 6.50002 15.5 12 15.5C17.5 15.5 19.7291 18.3457 19.7291 18.3457" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M12 12C13.6569 12 15 10.6569 15 9C15 7.34315 13.6569 6 12 6C10.3431 6 9 7.34315 9 9C9 10.6569 10.3431 12 12 12Z" stroke="currentColor" strokeWidth="2" />
-    </svg>
-);
-
-const MailIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none">
-        <path d="M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z" stroke="currentColor" strokeWidth="2" />
-        <path d="M6 8L10.2686 11.5571C11.2504 12.3753 12.7496 12.3753 13.7314 11.5571L18 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-);
-
-const LockIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none">
-        <path d="M6 10V8C6 4.68629 8.68629 2 12 2C15.3137 2 18 4.68629 18 8V10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M4 14C4 11.1716 4 9.75736 4.87868 8.87868C5.75736 8 7.17157 8 10 8H14C16.8284 8 18.2426 8 19.1213 8.87868C20 9.75736 20 11.1716 20 14C20 16.8284 20 18.2426 19.1213 19.1213C18.2426 20 16.8284 20 14 20H10C7.17157 20 5.75736 20 4.87868 19.1213C4 18.2426 4 16.8284 4 14Z" stroke="currentColor" strokeWidth="2" />
-        <path d="M12 13V15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-);
+import { cn } from "@/lib/utils";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ViewIcon, ViewOffIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 /* ─── Page ─── */
 
 function Register() {
+    const [showPassword, setShowPassword] = useState(false);
+
     const { data, setData, post, processing, errors } = useForm({
         name: "",
         email: "",
@@ -48,114 +26,231 @@ function Register() {
         <>
             <Head title="Create Account - Paperback" />
 
-            <div className="max-w-md mx-auto py-12 md:py-16">
-                <div className="bg-card border border-border rounded-2xl p-8 md:p-10 shadow-xs">
-                    {/* Header */}
-                    <div className="mb-8">
-                        <h2 className="text-3xl font-bold tracking-tight text-foreground font-sans">
-                            Create Account
-                        </h2>
-                        <p className="text-xs text-muted-foreground mt-2">
-                            Start building your premium developer manual library
+            <div className="min-h-screen flex">
+                {/* Left: Brand Panel */}
+                <div className="hidden lg:flex lg:w-[45%] xl:w-[50%] bg-secondary text-secondary-foreground relative overflow-hidden">
+                    {/* Subtle dot pattern */}
+                    <div
+                        className="absolute inset-0 opacity-[0.04]"
+                        style={{
+                            backgroundImage: "radial-gradient(circle, currentColor 1px, transparent 1px)",
+                            backgroundSize: "32px 32px",
+                        }}
+                    />
+
+                    {/* Warm accent glow */}
+                    <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-primary/10 blur-[120px]" />
+                    <div className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-primary/5 blur-[100px]" />
+
+                    {/* Content */}
+                    <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16 w-full">
+                        {/* Logo */}
+                        <Link href="/" className="inline-flex items-center gap-2.5 w-fit">
+                            <img src="/logo.svg" alt="Paperback" className="h-6 w-auto brightness-0 invert" />
+                        </Link>
+
+                        {/* Main copy */}
+                        <div className="my-auto max-w-md">
+                            <blockquote className="space-y-6">
+                                <p className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.15] tracking-tight">
+                                    &ldquo;A well-curated library is the most underrated competitive advantage in engineering.&rdquo;
+                                </p>
+                                <footer className="flex items-center gap-3">
+                                    <div className="h-px w-8 bg-secondary-foreground/30" />
+                                    <cite className="not-italic text-sm text-secondary-foreground/60 font-medium">
+                                        Join thousands of developers
+                                    </cite>
+                                </footer>
+                            </blockquote>
+                        </div>
+
+                        {/* Bottom perks */}
+                        <div className="flex flex-col gap-3 text-sm text-secondary-foreground/50">
+                            {[
+                                "Instant access after purchase",
+                                "Secure signed download links",
+                                "Build your personal library",
+                            ].map((perk) => (
+                                <div key={perk} className="flex items-center gap-2.5">
+                                    <HugeiconsIcon icon={Tick02Icon} size={14} className="text-primary/70 shrink-0" strokeWidth={2.5} />
+                                    <span>{perk}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Right: Form Panel */}
+                <div className="flex-1 flex flex-col bg-background">
+                    {/* Mobile header */}
+                    <div className="flex items-center justify-between p-6 lg:hidden">
+                        <Link href="/">
+                            <img src="/logo.svg" alt="Paperback" className="h-6 w-auto" />
+                        </Link>
+                        <Link href="/login" className="text-xs font-semibold text-primary hover:underline">
+                            Sign in
+                        </Link>
+                    </div>
+
+                    {/* Desktop top-right link */}
+                    <div className="hidden lg:flex items-center justify-end p-8">
+                        <p className="text-sm text-muted-foreground">
+                            Already have an account?{" "}
+                            <Link href="/login" className="font-semibold text-foreground hover:text-primary transition-colors">
+                                Sign in
+                            </Link>
                         </p>
                     </div>
 
-                    {/* Form */}
-                    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                        {/* Name */}
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="name">Full Name</Label>
-                            <Input
-                                type="text"
-                                id="name"
-                                value={data.name}
-                                onChange={(e) => setData("name", e.target.value)}
-                                required
-                                autoComplete="name"
-                                autoFocus
-                                placeholder="Jane Doe"
-                                icon={<UserIcon />}
-                            />
-                            {errors.name && (
-                                <span className="text-destructive text-xs mt-1 font-semibold">
-                                    {errors.name}
-                                </span>
-                            )}
+                    {/* Form — vertically centered */}
+                    <div className="flex-1 flex items-center justify-center px-6 pb-12 lg:pb-0">
+                        <div className="w-full max-w-sm">
+                            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                                Create an account
+                            </h1>
+                            <p className="mt-2 text-sm text-muted-foreground">
+                                Get started with your developer library
+                            </p>
+
+                            <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
+                                {/* Name */}
+                                <div>
+                                    <label htmlFor="register-name" className="block text-[13px] font-medium text-foreground mb-1.5">
+                                        Full name
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="register-name"
+                                        value={data.name}
+                                        onChange={(e) => setData("name", e.target.value)}
+                                        required
+                                        autoComplete="name"
+                                        autoFocus
+                                        placeholder="Jane Doe"
+                                        className={cn(
+                                            "h-10 w-full rounded-lg border bg-card px-3 text-sm text-foreground transition-all duration-150",
+                                            "placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-foreground/25",
+                                            errors.name ? "border-destructive focus:ring-destructive/20" : "border-border"
+                                        )}
+                                    />
+                                    {errors.name && (
+                                        <p className="mt-1.5 text-xs text-destructive font-medium">{errors.name}</p>
+                                    )}
+                                </div>
+
+                                {/* Email */}
+                                <div>
+                                    <label htmlFor="register-email" className="block text-[13px] font-medium text-foreground mb-1.5">
+                                        Email
+                                    </label>
+                                    <input
+                                        type="email"
+                                        id="register-email"
+                                        value={data.email}
+                                        onChange={(e) => setData("email", e.target.value)}
+                                        required
+                                        autoComplete="email"
+                                        placeholder="jane@example.com"
+                                        className={cn(
+                                            "h-10 w-full rounded-lg border bg-card px-3 text-sm text-foreground transition-all duration-150",
+                                            "placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-foreground/25",
+                                            errors.email ? "border-destructive focus:ring-destructive/20" : "border-border"
+                                        )}
+                                    />
+                                    {errors.email && (
+                                        <p className="mt-1.5 text-xs text-destructive font-medium">{errors.email}</p>
+                                    )}
+                                </div>
+
+                                {/* Password */}
+                                <div>
+                                    <label htmlFor="register-password" className="block text-[13px] font-medium text-foreground mb-1.5">
+                                        Password
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            type={showPassword ? "text" : "password"}
+                                            id="register-password"
+                                            value={data.password}
+                                            onChange={(e) => setData("password", e.target.value)}
+                                            required
+                                            autoComplete="new-password"
+                                            placeholder="••••••••"
+                                            className={cn(
+                                                "h-10 w-full rounded-lg border bg-card pl-3 pr-10 text-sm text-foreground transition-all duration-150",
+                                                "placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-foreground/25",
+                                                errors.password ? "border-destructive focus:ring-destructive/20" : "border-border"
+                                            )}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPassword(!showPassword)}
+                                            className="absolute right-0 top-0 h-10 w-10 flex items-center justify-center text-muted-foreground/50 hover:text-muted-foreground transition-colors cursor-pointer"
+                                            tabIndex={-1}
+                                        >
+                                            {showPassword ? (
+                                                <HugeiconsIcon icon={ViewOffIcon} size={16} strokeWidth={1.5} />
+                                            ) : (
+                                                <HugeiconsIcon icon={ViewIcon} size={16} strokeWidth={1.5} />
+                                            )}
+                                        </button>
+                                    </div>
+                                    {errors.password && (
+                                        <p className="mt-1.5 text-xs text-destructive font-medium">{errors.password}</p>
+                                    )}
+                                </div>
+
+                                {/* Confirm Password */}
+                                <div>
+                                    <label htmlFor="register-password-confirm" className="block text-[13px] font-medium text-foreground mb-1.5">
+                                        Confirm password
+                                    </label>
+                                    <input
+                                        type="password"
+                                        id="register-password-confirm"
+                                        value={data.password_confirmation}
+                                        onChange={(e) => setData("password_confirmation", e.target.value)}
+                                        required
+                                        autoComplete="new-password"
+                                        placeholder="••••••••"
+                                        className={cn(
+                                            "h-10 w-full rounded-lg border bg-card px-3 text-sm text-foreground transition-all duration-150",
+                                            "placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-foreground/25",
+                                            errors.password_confirmation ? "border-destructive focus:ring-destructive/20" : "border-border"
+                                        )}
+                                    />
+                                </div>
+
+                                {/* Submit */}
+                                <Button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="w-full rounded-lg h-10 mt-1"
+                                    variant="secondary"
+                                >
+                                    {processing ? (
+                                        <span className="flex items-center gap-2">
+                                            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                                            Creating account…
+                                        </span>
+                                    ) : (
+                                        "Create account"
+                                    )}
+                                </Button>
+
+                                <p className="text-[11px] text-center text-muted-foreground/50 leading-relaxed">
+                                    By signing up, you agree to our terms of service.
+                                </p>
+                            </form>
+
+                            {/* Mobile footer */}
+                            <p className="mt-8 text-center text-sm text-muted-foreground lg:hidden">
+                                Already have an account?{" "}
+                                <Link href="/login" className="font-semibold text-foreground hover:text-primary transition-colors">
+                                    Sign in
+                                </Link>
+                            </p>
                         </div>
-
-                        {/* Email */}
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="email">Email Address</Label>
-                            <Input
-                                type="email"
-                                id="email"
-                                value={data.email}
-                                onChange={(e) => setData("email", e.target.value)}
-                                required
-                                autoComplete="email"
-                                placeholder="jane@example.com"
-                                icon={<MailIcon />}
-                            />
-                            {errors.email && (
-                                <span className="text-destructive text-xs mt-1 font-semibold">
-                                    {errors.email}
-                                </span>
-                            )}
-                        </div>
-
-                        {/* Password */}
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="password">Password</Label>
-                            <Input
-                                type="password"
-                                id="password"
-                                value={data.password}
-                                onChange={(e) => setData("password", e.target.value)}
-                                required
-                                autoComplete="new-password"
-                                placeholder="••••••••"
-                                icon={<LockIcon />}
-                            />
-                            {errors.password && (
-                                <span className="text-destructive text-xs mt-1 font-semibold">
-                                    {errors.password}
-                                </span>
-                            )}
-                        </div>
-
-                        {/* Confirm Password */}
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="password-confirm">Confirm Password</Label>
-                            <Input
-                                type="password"
-                                id="password-confirm"
-                                value={data.password_confirmation}
-                                onChange={(e) => setData("password_confirmation", e.target.value)}
-                                required
-                                autoComplete="new-password"
-                                placeholder="••••••••"
-                                icon={<LockIcon />}
-                            />
-                        </div>
-
-                        {/* Submit */}
-                        <Button
-                            type="submit"
-                            disabled={processing}
-                            className="w-full rounded-xl mt-2"
-                        >
-                            Register
-                        </Button>
-                    </form>
-
-                    {/* Footer */}
-                    <div className="text-center mt-8 pt-6 border-t border-border/60">
-                        <p className="text-xs text-muted-foreground">
-                            Already registered?
-                            <Link href="/login" className="font-bold text-brand hover:underline ml-1">
-                                Sign in here
-                            </Link>
-                        </p>
                     </div>
                 </div>
             </div>
@@ -163,6 +258,5 @@ function Register() {
     );
 }
 
-Register.layout = (page: React.ReactNode) => <AppLayout>{page}</AppLayout>;
-
+// No AppLayout — standalone full-screen auth page
 export default Register;

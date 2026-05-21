@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Head, Link } from "@inertiajs/react";
-import AppLayout from "@/layouts/AppLayout";
-import BookCard from "@/components/BookCard";
+import AppLayout from "@/layouts/app-layout";
+import BookCard from "@/components/book-card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

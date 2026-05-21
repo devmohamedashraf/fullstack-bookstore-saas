@@ -44,6 +44,8 @@ export interface Order {
     stripe_checkout_session_id: string;
     amount_minor_units: number;
     status: string;
+    created_at: string;
+    updated_at: string;
     items: OrderItem[];
     user: User;
 }

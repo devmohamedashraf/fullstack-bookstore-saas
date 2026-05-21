@@ -87,7 +87,7 @@ class HomeController extends Controller
             ];
         }
 
-        return Inertia::render('Home', [
+        return Inertia::render('home', [
             'books' => $rawBooks,
             'processedBooks' => $processedBooks,
             'categories' => $categoriesList,

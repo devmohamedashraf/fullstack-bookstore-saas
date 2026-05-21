@@ -1,4 +1,5 @@
 import type { Book, PastelTheme } from "@/types";
+import { cn } from "@/lib/utils";
 
 interface BookCoverProps {
     book: Book;
@@ -37,7 +38,7 @@ export default function BookCover({
     showOwned = false,
 }: BookCoverProps) {
     return (
-        <div className={`relative ${className}`}>
+        <div className={cn("relative", className)}>
             {book.cover_image_url ? (
                 <img
                     src={book.cover_image_url}
@@ -46,32 +47,32 @@ export default function BookCover({
                 />
             ) : (
                 <div
-                    className={`w-full h-full ${pastel.bg} flex flex-col justify-between p-4`}
+                    className={cn("w-full h-full flex flex-col justify-between p-4", pastel.bg)}
                 >
                     <div className="flex items-center justify-between">
                         <span
-                            className={`text-[7px] font-bold tracking-widest ${pastel.text}`}
+                            className={cn("text-[7px] font-bold tracking-widest", pastel.text)}
                         >
                             Paperback
                         </span>
-                        <span className={pastel.text}>
+                        <span className={cn(pastel.text)}>
                             <BookIcon />
                         </span>
                     </div>
                     <div className="my-auto py-2">
                         <h3
-                            className={`text-sm font-semibold leading-tight ${pastel.text} line-clamp-3`}
+                            className={cn("text-sm font-semibold leading-tight line-clamp-3", pastel.text)}
                         >
                             {book.title}
                         </h3>
                         <p
-                            className={`text-[10px] mt-1 opacity-80 ${pastel.text}`}
+                            className={cn("text-[10px] mt-1 opacity-80", pastel.text)}
                         >
                             by {book.author}
                         </p>
                     </div>
                     <div
-                        className={`text-[7px] font-semibold tracking-widest opacity-60 ${pastel.text}`}
+                        className={cn("text-[7px] font-semibold tracking-widest opacity-60", pastel.text)}
                     >
                         Original Manual
                     </div>

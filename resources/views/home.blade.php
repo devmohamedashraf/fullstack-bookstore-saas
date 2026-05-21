@@ -33,7 +33,7 @@
 }">
     <!-- 1. Hero Section -->
     <section class="py-12 md:py-16">
-        <p class="text-sm font-medium text-brand">A quiet corner of the internet for developers</p>
+        <p class="text-sm font-medium text-primary">A quiet corner of the internet for developers</p>
         <h1 class="mt-3 max-w-3xl text-balance text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl text-foreground font-sans">
             Find your next favorite guidebook.
         </h1>
@@ -125,13 +125,13 @@
     @if($featuredBook)
         <section aria-labelledby="featured-heading" class="mt-8 md:mt-12" x-show="!searchQuery && activeCategory === 'All'">
             <div class="mb-8 flex items-center gap-2">
-                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand text-brand-foreground">
+                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <!-- Hugeicons: star-02 -->
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none">
                         <path d="M12 2L14.949 7.963L21.618 8.937L16.806 13.641L17.958 20.286L12 17.154L6.042 20.286L7.194 13.641L2.382 8.937L9.051 7.963L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </span>
-                <p class="text-[10px] font-bold tracking-[0.2em] text-brand">Editor's pick</p>
+                <p class="text-[10px] font-bold tracking-[0.2em] text-primary">Editor's pick</p>
             </div>
 
             <article class="relative grid gap-6 md:grid-cols-[minmax(220px,280px)_1fr] md:gap-8 lg:gap-10">
@@ -186,7 +186,7 @@
                     <p class="text-[10px] font-bold tracking-[0.2em] text-muted-foreground/70">{{ $featuredBook['category'] }}</p>
 
                     <h3 class="mt-3 text-3xl font-bold leading-[1.1] tracking-tight md:text-[2.8rem] lg:text-[3.2rem] text-foreground">
-                        <a href="{{ route('books.show', ['book' => $featuredBook['model']]) }}" class="hover:text-brand transition-colors">
+                        <a href="{{ route('books.show', ['book' => $featuredBook['model']]) }}" class="hover:text-primary transition-colors">
                             {{ $featuredBook['model']->title }}
                         </a>
                     </h3>
@@ -200,7 +200,7 @@
                         <div class="flex items-center gap-0.5" aria-label="Rated {{ number_format($featuredBook['rating'], 1) }} out of 5">
                             @for($i = 0; $i < 5; $i++)
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                                     class="h-3.5 w-3.5 {{ $i < round($featuredBook['rating']) ? 'text-brand' : 'text-border' }}">
+                                     class="h-3.5 w-3.5 {{ $i < round($featuredBook['rating']) ? 'text-primary' : 'text-border' }}">
                                     <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" clip-rule="evenodd" />
                                 </svg>
                             @endfor
@@ -228,7 +228,7 @@
                                 <span class="text-base text-muted-foreground/60 line-through">
                                     ${{ number_format($featuredBook['oldPrice'] / 100, 2) }}
                                 </span>
-                                <span class="rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
+                                <span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
                                     Save {{ round((($featuredBook['oldPrice'] - $featuredBook['model']->price_minor_units) / $featuredBook['oldPrice']) * 100) }}%
                                 </span>
                             @endif
@@ -247,7 +247,7 @@
                         @else
                             <form action="{{ route('checkout.start', ['book' => $featuredBook['model']]) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="inline-flex h-11 items-center justify-center rounded-full bg-primary px-7 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all duration-150 active:scale-[0.97] gap-2 shadow-sm cursor-pointer border-none">
+                                <button type="submit" class="inline-flex h-11 items-center justify-center rounded-full bg-secondary px-7 text-sm font-semibold text-secondary-foreground hover:bg-secondary/90 transition-all duration-150 active:scale-[0.97] gap-2 shadow-sm cursor-pointer border-none">
                                     <!-- Hugeicons: shopping-cart-01 -->
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none">
                                         <path d="M2 3H4.5L6.5 14H19L21 6H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -272,7 +272,7 @@
                 <p class="mt-1.5 text-sm text-muted-foreground">Curated picks updated every week.</p>
             </div>
             <button type="button" @click="activeCategory = 'All'" 
-                    class="hidden text-sm font-medium text-brand hover:underline sm:inline cursor-pointer">
+                    class="hidden text-sm font-medium text-primary hover:underline sm:inline cursor-pointer">
                 View all
             </button>
         </div>
@@ -335,7 +335,7 @@
                                         </span>
                                     </div>
                                     <div class="my-auto py-2">
-                                        <h3 class="text-sm font-semibold leading-tight {{ $bookData['pastel']['text'] }} line-clamp-3 group-hover/cover:text-brand transition-colors">
+                                        <h3 class="text-sm font-semibold leading-tight {{ $bookData['pastel']['text'] }} line-clamp-3 group-hover/cover:text-primary transition-colors">
                                             {{ $bookModel->title }}
                                         </h3>
                                         <p class="text-[10px] mt-1 opacity-80 {{ $bookData['pastel']['text'] }}">by {{ $bookModel->author }}</p>
@@ -349,7 +349,7 @@
                                 type="button"
                                 aria-label="Save {{ $bookModel->title }}"
                                 @click.prevent=""
-                                class="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-foreground/70 opacity-0 backdrop-blur-sm transition-opacity hover:text-brand group-hover:opacity-100 shadow-xs cursor-pointer border border-border"
+                                class="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-foreground/70 opacity-0 backdrop-blur-sm transition-opacity hover:text-primary group-hover:opacity-100 shadow-xs cursor-pointer border border-border"
                             >
                                 <!-- Hugeicons: favourite (Stroke Rounded) -->
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" class="currentColor">
@@ -367,7 +367,7 @@
                         <!-- Card text details -->
                         <div class="mt-3">
                             <p class="text-[10px] font-semibold text-muted-foreground tracking-wide">{{ $bookData['category'] }}</p>
-                            <h3 class="mt-0.5 truncate text-sm font-medium text-foreground group-hover/cover:text-brand transition-colors" title="{{ $bookModel->title }}">{{ $bookModel->title }}</h3>
+                            <h3 class="mt-0.5 truncate text-sm font-medium text-foreground group-hover/cover:text-primary transition-colors" title="{{ $bookModel->title }}">{{ $bookModel->title }}</h3>
                             <p class="truncate text-xs text-muted-foreground">by {{ $bookModel->author }}</p>
                         </div>
                     </a>
@@ -395,7 +395,7 @@
                             @else
                                 <form action="{{ route('checkout.start', ['book' => $bookModel]) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="inline-flex h-8 items-center justify-center rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-4 transition-colors cursor-pointer gap-1">
+                                    <button type="submit" class="inline-flex h-8 items-center justify-center rounded-full bg-secondary hover:bg-secondary/90 text-secondary-foreground text-xs font-semibold px-4 transition-colors cursor-pointer gap-1">
                                         <!-- Hugeicons: shopping-cart-01 (Stroke Rounded) -->
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none">
                                             <path d="M2 3H4.5L6.5 14H19L21 6H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -434,7 +434,7 @@
             <p class="text-base font-semibold text-foreground">No matches found for your criteria.</p>
             <p class="mt-1 text-sm text-muted-foreground">Try typing a different keyword or resetting your category tab filter.</p>
             <button type="button" @click="searchQuery = ''; activeCategory = 'All';" 
-                    class="mt-4 inline-flex h-9 items-center justify-center rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/95 transition-colors cursor-pointer">
+                    class="mt-4 inline-flex h-9 items-center justify-center rounded-full bg-secondary px-4 text-xs font-semibold text-secondary-foreground hover:bg-secondary/95 transition-colors cursor-pointer">
                 Reset All Filters
             </button>
         </div>

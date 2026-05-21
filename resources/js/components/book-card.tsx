@@ -1,5 +1,5 @@
 import { Link, router } from "@inertiajs/react";
-import BookCover from "@/components/BookCover";
+import BookCover from "@/components/book-cover";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import type { BookData } from "@/types";
@@ -78,7 +78,7 @@ export default function BookCard({ bookData }: BookCardProps) {
                         type="button"
                         aria-label={`Save ${book.title}`}
                         onClick={(e) => e.preventDefault()}
-                        className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-foreground/70 opacity-0 backdrop-blur-sm transition-opacity hover:text-brand group-hover:opacity-100 shadow-xs cursor-pointer border border-border"
+                        className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-foreground/70 opacity-0 backdrop-blur-sm transition-opacity hover:text-primary group-hover:opacity-100 shadow-xs cursor-pointer border border-border"
                     >
                         <HeartIcon />
                     </button>
@@ -90,7 +90,7 @@ export default function BookCard({ bookData }: BookCardProps) {
                         {category}
                     </p>
                     <h3
-                        className="mt-0.5 truncate text-sm font-medium text-foreground group-hover/cover:text-brand transition-colors"
+                        className="mt-0.5 truncate text-sm font-medium text-foreground group-hover/cover:text-primary transition-colors"
                         title={book.title}
                     >
                         {book.title}
@@ -119,22 +119,21 @@ export default function BookCard({ bookData }: BookCardProps) {
                         <Button
                             variant="success"
                             size="sm"
-                            asChild
+                            render={<a href={downloadUrl} />}
                         >
-                            <a href={downloadUrl}>
-                                <DownloadIcon />
-                                Get
-                            </a>
+                            <DownloadIcon />
+                            Get
                         </Button>
                     ) : (
                         <form onSubmit={handleBuy}>
-                            <Button type="submit" size="sm">
+                            <Button type="submit" size="sm" variant="secondary">
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
                                     viewBox="0 0 24 24"
                                     width="12"
                                     height="12"
                                     fill="none"
+                                    className="shrink-0"
                                 >
                                     <path
                                         d="M2 3H4.5L6.5 14H19L21 6H6"
@@ -143,6 +142,8 @@ export default function BookCard({ bookData }: BookCardProps) {
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
                                     />
+                                    <circle cx="9" cy="19" r="1.5" fill="currentColor"/>
+                                    <circle cx="16.5" cy="19" r="1.5" fill="currentColor"/>
                                 </svg>
                                 Buy
                             </Button>

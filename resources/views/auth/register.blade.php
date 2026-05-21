@@ -98,7 +98,7 @@
             <!-- Submit -->
             <button 
                 type="submit" 
-                class="inline-flex w-full h-11 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/95 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer border-none shadow-sm mt-2"
+                class="inline-flex w-full h-11 items-center justify-center rounded-xl bg-secondary text-sm font-semibold text-secondary-foreground hover:bg-secondary/95 transition-all duration-150 ease-out active:scale-[0.98] cursor-pointer border-none shadow-sm mt-2"
             >
                 Register
             </button>
@@ -108,7 +108,7 @@
         <div class="text-center mt-8 pt-6 border-t border-border/60">
             <p class="text-xs text-muted-foreground">
                 Already registered?
-                <a href="{{ route('login') }}" class="font-bold text-brand hover:underline ml-1">Sign in here</a>
+                <a href="{{ route('login') }}" class="font-bold text-primary hover:underline ml-1">Sign in here</a>
             </p>
         </div>
     </div>

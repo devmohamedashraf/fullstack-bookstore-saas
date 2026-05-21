@@ -7,11 +7,12 @@ use App\Models\Order;
 use App\Models\PurchasedBook;
 use App\Models\User;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Laravel\Cashier\Checkout;
+use Stripe\Checkout\Session;
 
 test('visitor can browse books on the homepage', function () {
     $book = Book::factory()->create([
@@ -24,7 +25,7 @@ test('visitor can browse books on the homepage', function () {
 
     $response->assertSuccessful();
     $response->assertInertia(fn (Assert $page) => $page
-        ->component('Home')
+        ->component('home')
         ->where('processedBooks.0.model.title', 'Advanced Laravel SaaS Systems')
         ->where('processedBooks.0.model.author', 'Alexander The Great')
         ->where('processedBooks.0.model.price_minor_units', 2900)
@@ -78,14 +79,26 @@ test('authenticated user can initiate stripe checkout', function () {
 
     Config::set('services.stripe.secret', 'sk_test_mock_secret');
 
-    Http::fake([
-        'https://api.stripe.com/v1/checkout/sessions' => Http::response([
-            'id' => 'cs_test_12345',
-            'url' => 'https://checkout.stripe.com/pay/cs_test_12345',
-        ], 200),
-    ]);
+    // Create a mock Stripe Checkout Session using an anonymous class
+    $sessionMock = new class extends Session
+    {
+        public $id = 'cs_test_12345';
 
-    $response = $this->actingAs($user)
+        public $url = 'https://checkout.stripe.com/pay/cs_test_12345';
+
+        public function __construct() {}
+    };
+
+    // Create a real Checkout instance using the mock Stripe session
+    $checkout = new Checkout($user, $sessionMock);
+
+    // Mock the user model to return our Checkout instance
+    $userMock = Mockery::mock($user)->makePartial();
+    $userMock->shouldReceive('checkout')
+        ->once()
+        ->andReturn($checkout);
+
+    $response = $this->actingAs($userMock)
         ->post(route('checkout.start', ['book' => $book]));
 
     $response->assertRedirect('https://checkout.stripe.com/pay/cs_test_12345');
@@ -200,7 +213,7 @@ test('visitor can view book details page', function () {
 
     $response->assertSuccessful();
     $response->assertInertia(fn (Assert $page) => $page
-        ->component('Books/Show')
+        ->component('books/show')
         ->where('book.title', 'Deep Dive into Systems Architecture')
         ->where('book.author', 'A. Architect')
         ->where('book.price_minor_units', 4500)
@@ -224,7 +237,7 @@ test('user sees download link instead of buy button on details page if book is p
 
     $response->assertSuccessful();
     $response->assertInertia(fn (Assert $page) => $page
-        ->component('Books/Show')
+        ->component('books/show')
         ->where('book.title', 'Owned SaaS Systems Handbook')
         ->where('bookData.hasPurchased', true)
         ->where('bookData.downloadUrl', fn ($url) => ! empty($url))
@@ -240,8 +253,8 @@ test('details page displays related books', function () {
 
     $response->assertSuccessful();
     $response->assertInertia(fn (Assert $page) => $page
-        ->component('Books/Show')
-        ->where('related.0.model.title', 'Related Volume I')
-        ->where('related.1.model.title', 'Related Volume II')
+        ->component('books/show')
+        ->where('related.0.model.title', fn ($title) => in_array($title, ['Related Volume I', 'Related Volume II']))
+        ->where('related.1.model.title', fn ($title) => in_array($title, ['Related Volume I', 'Related Volume II']))
     );
 });

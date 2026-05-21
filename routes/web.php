@@ -2,16 +2,20 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
-// 1. Landing Page
+// 1. Landing & Exploration Pages
 Route::get('/', HomeController::class)->name('home');
+Route::get('/library', LibraryController::class)->name('library');
 Route::get('/books/{book:slug}', BookController::class)->name('books.show');
 
 // 2. Authentication Routes
@@ -35,6 +39,13 @@ Route::middleware('auth')->group(function (): void {
 
     // Checkout Success Landing
     Route::get('/checkout-success', [CheckoutController::class, 'success'])->name('checkout.success');
+
+    // 4. Account Management
+    Route::prefix('account')->group(function (): void {
+        Route::get('/', [AccountController::class, 'show'])->name('account.show');
+        Route::put('/', [AccountController::class, 'update'])->name('account.update');
+        Route::get('/orders', OrderController::class)->name('account.orders');
+    });
 });
 
 // 4. Stripe Webhook Handler (CSRF Excluded)

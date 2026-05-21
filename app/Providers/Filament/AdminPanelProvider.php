@@ -28,6 +28,8 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandLogo(asset('logo.svg'))
+            ->favicon(asset('logo.svg'))
             ->colors([
                 'primary' => Color::Amber,
             ])

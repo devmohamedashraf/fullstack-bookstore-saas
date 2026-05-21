@@ -24,7 +24,7 @@ class AuthController extends Controller
             return redirect()->route('home');
         }
 
-        return Inertia::render('Auth/Login');
+        return Inertia::render('auth/login');
     }
 
     /**
@@ -57,7 +57,7 @@ class AuthController extends Controller
             return redirect()->route('home');
         }
 
-        return Inertia::render('Auth/Register');
+        return Inertia::render('auth/register');
     }
 
     /**

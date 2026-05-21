@@ -9,7 +9,6 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Inertia\Inertia;
@@ -34,53 +33,33 @@ class CheckoutController extends Controller
             return redirect()->route('home')->with('info', 'You already own this book! Enjoy reading.');
         }
 
-        $stripeSecret = config('services.stripe.secret');
-
         try {
-            // 3. Make HTTP request to Stripe REST API to create a checkout session
-            $response = Http::withToken($stripeSecret)
-                ->asForm()
-                ->post('https://api.stripe.com/v1/checkout/sessions', [
-                    'payment_method_types' => ['card'],
-                    'line_items' => [
-                        [
-                            'price_data' => [
-                                'currency' => 'usd',
-                                'product_data' => [
-                                    'name' => $book->title,
-                                    'description' => $book->description ?? 'Premium Digital Ebook download',
-                                ],
-                                'unit_amount' => $book->price_minor_units,
-                            ],
-                            'quantity' => 1,
+            // 3. Initiate checkout session using Laravel Cashier
+            $checkout = $user->checkout([
+                [
+                    'price_data' => [
+                        'currency' => 'usd',
+                        'product_data' => [
+                            'name' => $book->title,
+                            'description' => $book->description ?? 'Premium Digital Ebook download',
                         ],
+                        'unit_amount' => $book->price_minor_units,
                     ],
-                    'mode' => 'payment',
-                    'success_url' => route('checkout.success').'?session_id={CHECKOUT_SESSION_ID}',
-                    'cancel_url' => route('home'),
-                    'customer_email' => $user->email,
-                    'client_reference_id' => (string) $user->id,
-                    'metadata' => [
-                        'user_id' => (string) $user->id,
-                        'book_id' => $book->id,
-                    ],
-                ]);
-
-            if ($response->failed()) {
-                Log::error('Stripe API returned an error', [
-                    'status' => $response->status(),
-                    'body' => $response->json(),
-                ]);
-
-                return redirect()->back()->with('error', 'Unable to initiate payment with Stripe. Please try again.');
-            }
-
-            $session = $response->json();
+                    'quantity' => 1,
+                ],
+            ], [
+                'success_url' => route('checkout.success').'?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => route('home'),
+                'metadata' => [
+                    'user_id' => (string) $user->id,
+                    'book_id' => $book->id,
+                ],
+            ]);
 
             // 4. Create database records for the pending order
             $order = Order::create([
                 'user_id' => $user->id,
-                'stripe_checkout_session_id' => $session['id'],
+                'stripe_checkout_session_id' => $checkout->id,
                 'amount_minor_units' => $book->price_minor_units,
                 'status' => 'pending',
             ]);
@@ -91,8 +70,8 @@ class CheckoutController extends Controller
                 'price_minor_units' => $book->price_minor_units,
             ]);
 
-            // 5. Redirect the customer to Stripe's payment interface
-            return redirect()->away($session['url']);
+            // 5. Redirect the customer to Stripe's payment interface via Cashier
+            return redirect()->away($checkout->url);
 
         } catch (\Exception $e) {
             Log::error('Stripe integration exception', [
@@ -147,7 +126,7 @@ class CheckoutController extends Controller
             'cover_image_url' => $b->cover_image_path ? \Storage::disk('public')->url($b->cover_image_path) : null,
         ])->all();
 
-        return Inertia::render('Checkout/Success', [
+        return Inertia::render('checkout/success', [
             'order' => [
                 'id' => $order->id,
                 'user_id' => $order->user_id,

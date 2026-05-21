@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full antialiased selection:bg-brand/10 selection:text-brand">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full antialiased selection:bg-primary/10 selection:text-primary">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,9 +36,9 @@
             <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3">
                 <!-- Logo -->
                 <a href="{{ route('home') }}" class="flex items-center gap-2 group transition-transform duration-200 active:scale-95">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-brand-foreground transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">
                         <!-- Hugeicons: book-02 (Stroke Rounded) -->
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" class="text-brand-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" class="text-primary-foreground">
                             <path d="M19 22H7.5C5.01472 22 3 19.9853 3 17.5V6.5C3 4.01472 5.01472 2 7.5 2H19V22Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
                             <path d="M19 15H7.5C6.11929 15 5 16.1193 5 17.5C5 18.8807 6.11929 20 7.5 20H19V15Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
                             <path d="M11 6H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -53,7 +53,7 @@
                     <!-- Search Icon Trigger -->
                     <button 
                         @click="searchOpen = true; searchQuery = ''; $nextTick(() => $refs.searchInput.focus())"
-                        class="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-all duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-95 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/20"
+                        class="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-all duration-150 ease-out hover:bg-muted hover:text-foreground active:scale-95 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20"
                         title="Search books..."
                     >
                         <!-- Hugeicons: search-01 (Stroke Rounded) -->
@@ -70,7 +70,7 @@
                                 @click="userMenuOpen = !userMenuOpen"
                                 class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted transition-all duration-150 ease-out active:scale-[0.97] cursor-pointer focus:outline-none"
                             >
-                                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand/10 text-[10px] font-bold tracking-wider text-brand">
+                                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold tracking-wider text-primary">
                                     {{ substr(auth()->user()->name, 0, 2) }}
                                 </span>
                                 <span class="hidden md:inline text-xs font-semibold text-foreground/90 max-w-[120px] truncate">
@@ -147,7 +147,7 @@
                         <a href="{{ route('login') }}" class="inline-flex h-9 items-center justify-center rounded-full px-4 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-all duration-150 active:scale-95">
                             Sign In
                         </a>
-                        <a href="{{ route('register') }}" class="inline-flex h-9 items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/95 transition-all duration-150 active:scale-95">
+                        <a href="{{ route('register') }}" class="inline-flex h-9 items-center justify-center rounded-full bg-secondary px-4 text-sm font-semibold text-secondary-foreground hover:bg-secondary/95 transition-all duration-150 active:scale-95">
                             Get Started
                         </a>
                     @endauth
@@ -162,7 +162,7 @@
                             class="inline-flex items-center py-3.5 font-medium transition-colors text-foreground text-sm">
                             Browse
                         </a>
-                        <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-brand"></span>
+                        <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-primary"></span>
                     </li>
                 </ul>
             </nav>
@@ -239,14 +239,14 @@
                                     class="flex items-center gap-4 p-3 rounded-xl hover:bg-muted/70 transition-all border border-transparent hover:border-border/40 group active:scale-[0.99]"
                                     @click="searchOpen = false"
                                 >
-                                    <div class="flex h-12 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/5 text-brand group-hover:bg-brand/10 transition-colors">
+                                    <div class="flex h-12 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/5 text-primary group-hover:bg-primary/10 transition-colors">
                                         <!-- Hugeicons: book-01 -->
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none">
                                             <path d="M19 22H7.5C5.01472 22 3 19.9853 3 17.5V6.5C3 4.01472 5.01472 2 7.5 2H19V22Z" stroke="currentColor" stroke-width="2" />
                                         </svg>
                                     </div>
                                     <div class="flex-1 min-w-0">
-                                        <h4 class="text-sm font-semibold text-foreground truncate group-hover:text-brand transition-colors" x-text="book.title"></h4>
+                                        <h4 class="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors" x-text="book.title"></h4>
                                         <p class="text-xs text-muted-foreground truncate mt-0.5" x-text="'by ' + book.author"></p>
                                     </div>
                                     <div class="text-xs font-bold text-foreground px-2.5 py-1 bg-muted rounded-full shrink-0" x-text="'$' + (book.price_minor_units / 100).toFixed(2)"></div>
@@ -278,7 +278,7 @@
                 <!-- Bottom Helper Guidelines -->
                 <div class="px-5 py-3 bg-muted/40 text-[11px] text-muted-foreground flex justify-between items-center border-t border-border/60 shrink-0">
                     <span x-text="searchQuery ? 'Found ' + filteredBooks.length + ' match(es)' : 'Catalog containing ' + $store.catalog.books.length + ' books ready.'"></span>
-                    <button @click="searchOpen = false" class="text-brand hover:underline flex items-center gap-1 cursor-pointer">
+                    <button @click="searchOpen = false" class="text-primary hover:underline flex items-center gap-1 cursor-pointer">
                         Close
                         <!-- Hugeicons: arrow-right-01 -->
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none">
@@ -334,9 +334,9 @@
             <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center">
                 <!-- Branding -->
                 <div class="flex items-center gap-2">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-md bg-brand text-brand-foreground">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
                         <!-- Hugeicons: book-02 (Stroke Rounded) -->
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" class="text-brand-foreground">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" class="text-primary-foreground">
                             <path d="M19 22H7.5C5.01472 22 3 19.9853 3 17.5V6.5C3 4.01472 5.01472 2 7.5 2H19V22Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
                             <path d="M19 15H7.5C6.11929 15 5 16.1193 5 17.5C5 18.8807 6.11929 20 7.5 20H19V15Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
                         </svg>

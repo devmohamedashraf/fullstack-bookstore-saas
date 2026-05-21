@@ -1,46 +1,46 @@
 import { Head, Link, router } from "@inertiajs/react";
-import AppLayout from "@/layouts/AppLayout";
-import BookCard from "@/components/BookCard";
-import BookCover from "@/components/BookCover";
+import AppLayout from "@/layouts/app-layout";
+import BookCard from "@/components/book-card";
+import BookCover from "@/components/book-cover";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, cn } from "@/lib/utils";
 import type { Book, BookData } from "@/types";
 
 /* ─── Icons ─── */
 
 const StarIcon = ({ filled }: { filled: boolean }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-         className={`h-4 w-4 ${filled ? "text-brand" : "text-border"}`}>
+        className={cn("h-4 w-4", filled ? "text-primary" : "text-border")}>
         <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" clipRule="evenodd" />
     </svg>
 );
 
 const DownloadIcon = ({ size = 16 }: { size?: number }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} fill="none">
-        <path d="M12 15L12 3M12 15L8 11M12 15L16 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M3 16V17C3 19.2091 4.79086 21 7 21H17C19.2091 21 21 19.2091 21 17V16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M12 15L12 3M12 15L8 11M12 15L16 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M3 16V17C3 19.2091 4.79086 21 7 21H17C19.2091 21 21 19.2091 21 17V16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
 );
 
 const ShieldIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none">
-        <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/>
-        <path d="M9 12L11 14L15 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M9 12L11 14L15 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
 );
 
 const HeartIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none">
-        <path d="M19.4672 11.4968L12 18.7362L4.53277 11.4968C3.12591 10.1331 3.1259 7.92218 4.53277 6.55848C5.93963 5.19478 8.22415 5.19478 9.63102 6.55848L12 8.85413L14.369 6.55848C15.7758 5.19478 18.0604 5.19478 19.4672 6.55848C20.8741 7.92218 20.8741 10.1331 19.4672 11.4968Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/>
+        <path d="M19.4672 11.4968L12 18.7362L4.53277 11.4968C3.12591 10.1331 3.1259 7.92218 4.53277 6.55848C5.93963 5.19478 8.22415 5.19478 9.63102 6.55848L12 8.85413L14.369 6.55848C15.7758 5.19478 18.0604 5.19478 19.4672 6.55848C20.8741 7.92218 20.8741 10.1331 19.4672 11.4968Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
     </svg>
 );
 
 const ShareIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none">
-        <circle cx="18" cy="5" r="3" stroke="currentColor" strokeWidth="2"/>
-        <circle cx="6" cy="12" r="3" stroke="currentColor" strokeWidth="2"/>
-        <circle cx="18" cy="19" r="3" stroke="currentColor" strokeWidth="2"/>
-        <path d="M8.59 13.51L15.41 17.49M15.41 6.51L8.59 10.49" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        <circle cx="18" cy="5" r="3" stroke="currentColor" strokeWidth="2" />
+        <circle cx="6" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+        <circle cx="18" cy="19" r="3" stroke="currentColor" strokeWidth="2" />
+        <path d="M8.59 13.51L15.41 17.49M15.41 6.51L8.59 10.49" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
 );
 
@@ -85,10 +85,10 @@ function Show({ book, bookData, related }: ShowProps) {
                 </nav>
 
                 {/* Two-Column Layout */}
-                <div className="mt-8 grid gap-10 md:grid-cols-[340px_1fr] md:gap-16">
+                <div className="mt-8 grid gap-8 md:grid-cols-[340px_1fr]">
                     {/* Left: Book Cover */}
                     <div className="md:sticky md:top-28 md:self-start">
-                        <div className="relative mx-auto aspect-[2/3] w-full max-w-[340px] overflow-hidden rounded-xl bg-muted shadow-md ring-1 ring-border">
+                        <div className="relative mx-auto aspect-[2/3] w-full max-w-[340px] overflow-hidden rounded-lg bg-muted shadow-xs ring-1 ring-border">
                             <BookCover
                                 book={book}
                                 pastel={bookData.pastel}
@@ -104,7 +104,7 @@ function Show({ book, bookData, related }: ShowProps) {
 
                     {/* Right: Details */}
                     <div className="flex flex-col">
-                        <p className="text-xs tracking-wider text-brand font-semibold">{bookData.category}</p>
+                        <p className="text-xs tracking-wider text-primary font-semibold">{bookData.category}</p>
                         <h1 className="mt-2 text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl text-foreground">
                             {book.title}
                         </h1>
@@ -133,7 +133,7 @@ function Show({ book, bookData, related }: ShowProps) {
                                     <span className="text-base text-muted-foreground line-through">
                                         ${formatPrice(bookData.oldPrice)}
                                     </span>
-                                    <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">
+                                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
                                         Save {Math.round(((bookData.oldPrice - book.price_minor_units) / bookData.oldPrice) * 100)}%
                                     </span>
                                 </>
@@ -148,15 +148,13 @@ function Show({ book, bookData, related }: ShowProps) {
                         {/* Actions */}
                         <div className="mt-8 flex flex-wrap items-center gap-3">
                             {bookData.hasPurchased ? (
-                                <Button variant="success" asChild>
-                                    <a href={bookData.downloadUrl}>
-                                        <DownloadIcon />
-                                        Download Ebook
-                                    </a>
+                                <Button variant="success" render={<a href={bookData.downloadUrl} />}>
+                                    <DownloadIcon />
+                                    Download Ebook
                                 </Button>
                             ) : (
                                 <form onSubmit={handleBuy} className="inline">
-                                    <Button type="submit">Buy now</Button>
+                                    <Button type="submit" variant="secondary">Buy now</Button>
                                 </form>
                             )}
 
@@ -171,7 +169,7 @@ function Show({ book, bookData, related }: ShowProps) {
                         {/* Digital Product Features */}
                         <div className="mt-8 grid gap-4 sm:grid-cols-2">
                             <div className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 transition-all duration-300 hover:shadow-xs">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                                     <DownloadIcon size={20} />
                                 </div>
                                 <div>
@@ -180,7 +178,7 @@ function Show({ book, bookData, related }: ShowProps) {
                                 </div>
                             </div>
                             <div className="flex items-center gap-3.5 rounded-xl border border-border bg-card p-4 transition-all duration-300 hover:shadow-xs">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                                     <ShieldIcon />
                                 </div>
                                 <div>
@@ -229,7 +227,7 @@ function Show({ book, bookData, related }: ShowProps) {
                             </div>
                             <Link
                                 href="/#browse"
-                                className="hidden text-sm font-medium text-brand hover:underline sm:inline"
+                                className="hidden text-sm font-medium text-primary hover:underline sm:inline"
                             >
                                 View all
                             </Link>

@@ -73,12 +73,12 @@
                 </a>
             @else
                 <button onclick="window.location.reload();"
-                        class="inline-flex w-full h-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/95 transition-colors cursor-pointer border-none">
+                        class="inline-flex w-full h-11 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground hover:bg-secondary/95 transition-colors cursor-pointer border-none">
                     Refresh Page
                 </button>
             @endif
 
-            <a href="{{ route('home') }}" class="text-sm font-semibold text-muted-foreground hover:text-brand transition-colors mt-4 block">
+            <a href="{{ route('home') }}" class="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors mt-4 block">
                 Return to Bookstore Home
             </a>
         </div>

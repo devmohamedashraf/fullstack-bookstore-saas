@@ -1,17 +1,17 @@
 import { useState, useMemo } from "react";
 import { Head, Link, router } from "@inertiajs/react";
-import AppLayout from "@/layouts/AppLayout";
-import BookCard from "@/components/BookCard";
-import BookCover from "@/components/BookCover";
+import AppLayout from "@/layouts/app-layout";
+import BookCard from "@/components/book-card";
+import BookCover from "@/components/book-cover";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, cn } from "@/lib/utils";
 import type { BookData, Book } from "@/types";
 
 /* ─── Icon Components ─── */
 
 const StarIcon = ({ filled }: { filled: boolean }) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-         className={`h-3.5 w-3.5 ${filled ? "text-brand" : "text-border"}`}>
+         className={cn("h-3.5 w-3.5", filled ? "text-primary" : "text-border")}>
         <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" clipRule="evenodd" />
     </svg>
 );
@@ -97,7 +97,7 @@ function Home({ books, processedBooks, categories }: HomeProps) {
 
             {/* 1. Hero Section */}
             <section className="py-12 md:py-16">
-                <p className="text-sm font-medium text-brand">
+                <p className="text-sm font-medium text-primary">
                     A quiet corner of the internet for developers
                 </p>
                 <h1 className="mt-3 max-w-3xl text-balance text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl text-foreground font-sans">
@@ -140,12 +140,20 @@ function Home({ books, processedBooks, categories }: HomeProps) {
             {/* 2. Editor's Pick */}
             {featuredBook && !searchQuery && activeCategory === "All" && (
                 <section aria-labelledby="featured-heading" className="mt-8 md:mt-12">
-                    <div className="mb-8 flex items-center gap-2">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand text-brand-foreground">
-                            <StarBadgeIcon />
-                        </span>
-                        <p className="text-[10px] font-bold tracking-[0.2em] text-brand">
-                            Editor&apos;s pick
+                    <div className="mb-8">
+                        <div className="flex items-center gap-2">
+                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                <StarBadgeIcon />
+                            </span>
+                            <span className="text-[10px] font-bold tracking-[0.2em] text-primary uppercase">
+                                Editor&apos;s pick
+                            </span>
+                        </div>
+                        <h2 id="featured-heading" className="mt-3 text-2xl font-semibold tracking-tight md:text-3xl text-foreground">
+                            Featured Publication
+                        </h2>
+                        <p className="mt-1.5 text-sm text-muted-foreground">
+                            Our handpicked handbook for high-performance systems and development.
                         </p>
                     </div>
 
@@ -175,7 +183,7 @@ function Home({ books, processedBooks, categories }: HomeProps) {
                                 {featuredBook.category}
                             </p>
                             <h3 className="mt-3 text-3xl font-bold leading-[1.1] tracking-tight md:text-[2.8rem] lg:text-[3.2rem] text-foreground">
-                                <Link href={`/books/${featuredBook.model.slug}`} className="hover:text-brand transition-colors">
+                                <Link href={`/books/${featuredBook.model.slug}`} className="hover:text-primary transition-colors">
                                     {featuredBook.model.title}
                                 </Link>
                             </h3>
@@ -212,7 +220,7 @@ function Home({ books, processedBooks, categories }: HomeProps) {
                                             <span className="text-base text-muted-foreground/60 line-through">
                                                 ${formatPrice(featuredBook.oldPrice)}
                                             </span>
-                                            <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
+                                            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
                                                 Save {Math.round(((featuredBook.oldPrice - featuredBook.model.price_minor_units) / featuredBook.oldPrice) * 100)}%
                                             </span>
                                         </>
@@ -220,15 +228,13 @@ function Home({ books, processedBooks, categories }: HomeProps) {
                                 </div>
 
                                 {featuredBook.hasPurchased ? (
-                                    <Button variant="success" asChild>
-                                        <a href={featuredBook.downloadUrl}>
-                                            <DownloadIcon />
-                                            Download
-                                        </a>
+                                    <Button variant="success" render={<a href={featuredBook.downloadUrl} />}>
+                                        <DownloadIcon />
+                                        Download
                                     </Button>
                                 ) : (
                                     <form onSubmit={handleFeaturedBuy}>
-                                        <Button type="submit">
+                                        <Button type="submit" variant="secondary">
                                             <CartIcon />
                                             Buy Now
                                         </Button>
@@ -254,7 +260,7 @@ function Home({ books, processedBooks, categories }: HomeProps) {
                     <button
                         type="button"
                         onClick={() => setActiveCategory("All")}
-                        className="hidden text-sm font-medium text-brand hover:underline sm:inline cursor-pointer"
+                        className="hidden text-sm font-medium text-primary hover:underline sm:inline cursor-pointer"
                     >
                         View all
                     </button>
@@ -269,11 +275,12 @@ function Home({ books, processedBooks, categories }: HomeProps) {
                                 role="tab"
                                 aria-selected={activeCategory === cat}
                                 onClick={() => setActiveCategory(cat)}
-                                className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                                className={cn(
+                                    "shrink-0 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                                     activeCategory === cat
                                         ? "border-foreground bg-foreground text-background font-semibold"
                                         : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground"
-                                }`}
+                                )}
                             >
                                 {cat}
                             </button>
@@ -310,6 +317,7 @@ function Home({ books, processedBooks, categories }: HomeProps) {
                             }}
                             className="mt-4"
                             size="sm"
+                            variant="secondary"
                         >
                             Reset All Filters
                         </Button>
