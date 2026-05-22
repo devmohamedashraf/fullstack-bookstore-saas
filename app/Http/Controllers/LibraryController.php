@@ -31,6 +31,8 @@ class LibraryController extends Controller
 
         $processedBooks = [];
         $user = Auth::user();
+        $favoriteBookIds = $user ? $user->favoriteBooks()->pluck('books.id')->toArray() : [];
+        $cartBookIds = $user ? $user->cartItems()->pluck('book_id')->toArray() : [];
 
         foreach ($books as $book) {
             $crc = crc32((string) $book->id);
@@ -39,6 +41,8 @@ class LibraryController extends Controller
             $rating = 4.6 + ($crc % 5) / 10;
             $reviews = 150 + ($crc % 800);
             $hasPurchased = $user && $user->hasPurchased($book);
+            $isFavorite = in_array($book->id, $favoriteBookIds);
+            $isInCart = in_array($book->id, $cartBookIds);
             $oldPrice = ($crc % 3 === 0) ? $book->price_minor_units * 1.35 : null;
 
             $downloadUrl = '';
@@ -66,6 +70,8 @@ class LibraryController extends Controller
                 'rating' => $rating,
                 'reviews' => $reviews,
                 'hasPurchased' => $hasPurchased,
+                'isFavorite' => $isFavorite,
+                'isInCart' => $isInCart,
                 'oldPrice' => $oldPrice ? (int) $oldPrice : null,
                 'downloadUrl' => $downloadUrl,
             ];

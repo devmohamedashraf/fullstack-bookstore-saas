@@ -17,13 +17,16 @@ class BookController extends Controller
      */
     public function __invoke(Request $request, Book $book): Response
     {
-        $bookData = $this->processBookData($book);
+        $user = auth()->user();
+        $favoriteBookIds = $user ? $user->favoriteBooks()->pluck('books.id')->toArray() : [];
+
+        $bookData = $this->processBookData($book, true, $favoriteBookIds);
 
         // Fetch other books in the catalog
         $otherBooks = Book::where('id', '!=', $book->id)->get();
 
         // Process stable metadata for candidate recommended books
-        $processedOtherBooks = $otherBooks->map(fn (Book $b) => $this->processBookData($b));
+        $processedOtherBooks = $otherBooks->map(fn (Book $b) => $this->processBookData($b, true, $favoriteBookIds));
 
         // Filter related books by matching the same category
         $relatedBooks = $processedOtherBooks->filter(fn (array $bData) => $bData['category'] === $bookData['category']);
@@ -52,6 +55,8 @@ class BookController extends Controller
             'cover_image_url' => $b->cover_image_path ? \Storage::disk('public')->url($b->cover_image_path) : null,
         ])->all();
 
+        $isInCart = $user ? $user->cartItems()->where('book_id', $book->id)->exists() : false;
+
         return Inertia::render('books/show', [
             'book' => [
                 'id' => $book->id,
@@ -66,15 +71,17 @@ class BookController extends Controller
             'bookData' => $bookData,
             'related' => $related->all(),
             'books' => $allBooks,
+            'isInCart' => $isInCart,
         ]);
     }
 
     /**
      * Helper to stably compute editorial metadata and styles for a Book model based on its ID's CRC32 hash.
      *
+     * @param  array<int, string>  $favoriteBookIds
      * @return array<string, mixed>
      */
-    private function processBookData(Book $book, bool $checkPurchased = true): array
+    private function processBookData(Book $book, bool $checkPurchased = true, array $favoriteBookIds = []): array
     {
         $crc = crc32((string) $book->id);
         $categoriesList = ['Systems Design', 'Software Engineering', 'Clean Code', 'Web Architecture', 'DevOps'];
@@ -105,6 +112,15 @@ class BookController extends Controller
             }
         }
 
+        $isFavorite = in_array($book->id, $favoriteBookIds);
+
+        static $cartBookIds = null;
+        if ($cartBookIds === null) {
+            $user = auth()->user();
+            $cartBookIds = $user ? $user->cartItems()->pluck('book_id')->toArray() : [];
+        }
+        $isInCart = in_array($book->id, $cartBookIds);
+
         // Product specifications
         $pages = 180 + ($crc % 450);
         $publisher = ['Scribe Publishing', 'Paperback Classics', 'DevManuals Press', 'SystemDesign Ltd', 'Codex Publications'][$crc % 5];
@@ -128,6 +144,8 @@ class BookController extends Controller
             'oldPrice' => $oldPrice ? (int) $oldPrice : null,
             'hasPurchased' => $hasPurchased,
             'downloadUrl' => $downloadUrl,
+            'isFavorite' => $isFavorite,
+            'isInCart' => $isInCart,
             'pages' => $pages,
             'publisher' => $publisher,
             'language' => 'English',

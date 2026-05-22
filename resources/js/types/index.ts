@@ -3,6 +3,7 @@ export interface User {
     name: string;
     email: string;
     initials: string;
+    is_admin: boolean;
 }
 
 export interface Book {
@@ -32,6 +33,8 @@ export interface BookData {
     oldPrice: number | null;
     hasPurchased: boolean;
     downloadUrl: string;
+    isFavorite: boolean;
+    isInCart?: boolean;
     pages?: number;
     publisher?: string;
     language?: string;
@@ -64,11 +67,21 @@ export interface FlashMessages {
     info?: string;
 }
 
+export interface CartItemData {
+    id: number;
+    quantity: number;
+    book: Book & {
+        category?: string;
+        pastel?: PastelTheme;
+    };
+}
+
 export interface SharedProps extends Record<string, any> {
     auth: {
         user: User | null;
     };
     flash: FlashMessages;
     csrfToken: string;
+    cartCount: number;
     books?: Book[];
 }

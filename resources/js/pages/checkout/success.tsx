@@ -4,7 +4,7 @@ import AppLayout from "@/layouts/app-layout";
 import { Button } from "@/components/ui/button";
 import type { Order, Book } from "@/types";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Tick02Icon, Download01Icon } from "@hugeicons/core-free-icons";
+import { Tick02Icon, Download01Icon, Loading03Icon } from "@hugeicons/core-free-icons";
 
 /* ─── Props ─── */
 
@@ -49,7 +49,12 @@ function Success({ order, book, isUnlocked, downloadUrl }: SuccessProps) {
                     ) : (
                         <>
                             <div className="w-16 h-16 bg-primary/5 border border-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 text-foreground">
-                                <span className="h-7 w-7 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                                <HugeiconsIcon
+                                    icon={Loading03Icon}
+                                    size={28}
+                                    strokeWidth={2}
+                                    className="animate-spin text-current shrink-0"
+                                />
                             </div>
                             <h1 className="font-serif text-3xl text-foreground tracking-tight mb-3">
                                 Securing Your Order...
@@ -104,7 +109,7 @@ function Success({ order, book, isUnlocked, downloadUrl }: SuccessProps) {
                     {/* Actions */}
                     <div className="flex flex-col gap-3">
                         {isUnlocked && downloadUrl ? (
-                            <Button variant="success" className="w-full rounded-full" render={<a href={downloadUrl} />}>
+                            <Button variant="default" className="w-full rounded-full bg-emerald-600 hover:bg-emerald-700 text-white border-0" render={<a href={downloadUrl} />}>
                                 <HugeiconsIcon icon={Download01Icon} size={16} strokeWidth={1.5} className="mr-2" />
                                 Download Secure Ebook (PDF/EPUB)
                             </Button>

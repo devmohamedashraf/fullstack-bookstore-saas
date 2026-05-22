@@ -18,11 +18,12 @@ import {
     Search01Icon,
     ArrowDown01Icon,
     Home01Icon,
-    Settings01Icon,
+    DashboardBrowsingIcon,
     Logout01Icon,
     UserIcon as HugeUserIcon,
     ShoppingBag01Icon,
     Book02Icon,
+    ShoppingBasket01Icon,
 } from "@hugeicons/core-free-icons";
 
 interface HeaderProps {
@@ -31,7 +32,7 @@ interface HeaderProps {
 
 export default function Header({ onSearchClick }: HeaderProps) {
     const { props, url } = usePage<SharedProps>();
-    const { auth } = props;
+    const { auth, cartCount = 0 } = props;
     const user = auth.user;
     const isMac = typeof window !== "undefined" && window.navigator.platform.toUpperCase().indexOf("MAC") >= 0;
 
@@ -46,7 +47,7 @@ export default function Header({ onSearchClick }: HeaderProps) {
                 {/* Logo */}
                 <Link
                     href="/"
-                    className="flex items-center transition-transform duration-200 active:scale-95"
+                    className="flex items-center"
                 >
                     <img src="/logo.svg" alt="Paperback Logo" className="h-7 w-auto" />
                 </Link>
@@ -56,7 +57,7 @@ export default function Header({ onSearchClick }: HeaderProps) {
                     {/* Search button with shortcut hint */}
                     <Button
                         onClick={onSearchClick}
-                        className="flex h-9 items-center gap-2 rounded-full border border-border bg-card pl-3 pr-2 text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20!"
+                        className="flex h-[38px] items-center gap-2 rounded-full border border-border bg-card pl-3 pr-2 text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20!"
                         title="Search books..."
                     >
                         <HugeiconsIcon icon={Search01Icon} size={14} strokeWidth={1.5} />
@@ -66,13 +67,29 @@ export default function Header({ onSearchClick }: HeaderProps) {
                         </kbd>
                     </Button>
 
+                    {/* Cart Button — only visible for logged-in users */}
+                    {user && (
+                        <Link
+                            href="/cart"
+                            className="relative flex h-[38px] w-[38px] items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            title="Shopping Cart"
+                        >
+                            <HugeiconsIcon icon={ShoppingBasket01Icon} size={16} strokeWidth={1.5} />
+                            {cartCount > 0 && (
+                                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+                                    {cartCount}
+                                </span>
+                            )}
+                        </Link>
+                    )}
+
                     {user ? (
                         <DropdownMenu>
                             <DropdownMenuTrigger
                                 render={
                                     <Button
                                         variant="outline"
-                                        className="h-auto gap-2 pl-1.5 pr-2.5 py-1 rounded-full"
+                                        className="h-auto gap-2 pl-1 pr-2.5 py-1 rounded-full"
                                     />
                                 }
                             >
@@ -126,12 +143,12 @@ export default function Header({ onSearchClick }: HeaderProps) {
                                         My Orders
                                     </DropdownMenuItem>
 
-                                    {user.email === "admin@example.com" && (
+                                    {user.is_admin && (
                                         <DropdownMenuItem
                                             render={<a href="/admin" />}
                                             className="flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted rounded-xl transition-all cursor-pointer"
                                         >
-                                            <HugeiconsIcon icon={Settings01Icon} size={14} strokeWidth={1.5} />
+                                            <HugeiconsIcon icon={DashboardBrowsingIcon} size={14} strokeWidth={1.5} />
                                             Admin Panel
                                         </DropdownMenuItem>
                                     )}

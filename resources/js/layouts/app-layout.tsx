@@ -1,5 +1,5 @@
 import { useState, useEffect, type PropsWithChildren } from "react";
-import { usePage } from "@inertiajs/react";
+import { Head, usePage } from "@inertiajs/react";
 import type { SharedProps, Book } from "@/types";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
@@ -35,6 +35,12 @@ export default function AppLayout({ children, allBooks: passedBooks }: AppLayout
 
     return (
         <div className="flex flex-col min-h-screen justify-between">
+            <Head>
+                <script
+                    crossOrigin="anonymous"
+                    src="//unpkg.com/react-scan/dist/auto.global.js"
+                ></script>
+            </Head>
             <Header onSearchClick={() => setSearchOpen(true)} />
 
             <SearchDialog

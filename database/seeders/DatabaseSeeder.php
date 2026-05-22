@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Book;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -18,11 +20,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Create Default Admin User
-        User::firstOrCreate(
-            ['email' => 'admin@example.com'],
+        $admin = User::firstOrCreate(
+            ['email' => 'john@doe.com'],
             [
                 'name' => 'Admin User',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('0123456789'),
+                'is_admin' => true,
             ]
         );
 
@@ -103,6 +106,66 @@ class DatabaseSeeder extends Seeder
                 'cover_image_path' => null,
                 'private_file_path' => 'books/private/sample.pdf',
             ]);
+        }
+
+        // 4. Create customer users to associate with historical orders
+        $customers = [$admin];
+        $customerData = [
+            ['name' => 'Taylor Otwell', 'email' => 'taylor@laravel.com'],
+            ['name' => 'Jess Archer', 'email' => 'jess@laravel.com'],
+            ['name' => 'Nuno Maduro', 'email' => 'nuno@laravel.com'],
+            ['name' => 'Meryem Said', 'email' => 'meryem@example.com'],
+            ['name' => 'Developer Friend', 'email' => 'dev@example.com'],
+        ];
+
+        foreach ($customerData as $data) {
+            $customers[] = User::firstOrCreate(
+                ['email' => $data['email']],
+                [
+                    'name' => $data['name'],
+                    'password' => Hash::make('password'),
+                    'is_admin' => false,
+                ]
+            );
+        }
+
+        // 5. Seed historical orders and order items
+        OrderItem::query()->delete();
+        Order::query()->delete();
+
+        $books = Book::all();
+        $statuses = ['completed', 'completed', 'completed', 'completed', 'pending', 'pending', 'cancelled'];
+
+        for ($i = 0; $i < 35; $i++) {
+            $user = $customers[array_rand($customers)];
+            $orderDate = now()->subDays(rand(0, 180));
+
+            // Randomly purchase 1 to 3 books
+            $purchasedBooks = $books->random(rand(1, 3));
+            $totalAmount = 0;
+
+            $order = Order::create([
+                'user_id' => $user->id,
+                'stripe_checkout_session_id' => 'cs_test_'.Str::random(24),
+                'stripe_payment_intent_id' => 'pi_test_'.Str::random(24),
+                'amount_minor_units' => 0, // Will update below
+                'status' => $statuses[array_rand($statuses)],
+                'created_at' => $orderDate,
+                'updated_at' => $orderDate,
+            ]);
+
+            foreach ($purchasedBooks as $book) {
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'book_id' => $book->id,
+                    'price_minor_units' => $book->price_minor_units,
+                    'created_at' => $orderDate,
+                    'updated_at' => $orderDate,
+                ]);
+                $totalAmount += $book->price_minor_units;
+            }
+
+            $order->update(['amount_minor_units' => $totalAmount]);
         }
     }
 }

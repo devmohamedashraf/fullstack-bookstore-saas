@@ -1,61 +1,47 @@
+import { useState } from "react";
 import { Link, router } from "@inertiajs/react";
 import BookCover from "@/components/book-cover";
 import { Button } from "@/components/ui/button";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, cn } from "@/lib/utils";
 import type { BookData } from "@/types";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+    Download01Icon,
+    FavouriteIcon,
+    Loading03Icon,
+    ShoppingBasket01Icon,
+    ShoppingBasketDone01Icon,
+} from "@hugeicons/core-free-icons";
 
 interface BookCardProps {
     bookData: BookData;
 }
 
-const DownloadIcon = () => (
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        width="12"
-        height="12"
-        fill="none"
-    >
-        <path
-            d="M12 15L12 3M12 15L8 11M12 15L16 11"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        />
-        <path
-            d="M3 16V17C3 19.2091 4.79086 21 7 21H17C19.2091 21 21 19.2091 21 17V16"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        />
-    </svg>
-);
-
-const HeartIcon = () => (
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        width="14"
-        height="14"
-        fill="none"
-    >
-        <path
-            d="M19.4672 11.4968L12 18.7362L4.53277 11.4968C3.12591 10.1331 3.1259 7.92218 4.53277 6.55848C5.93963 5.19478 8.22415 5.19478 9.63102 6.55848L12 8.85413L14.369 6.55848C15.7758 5.19478 18.0604 5.19478 19.4672 6.55848C20.8741 7.92218 20.8741 10.1331 19.4672 11.4968Z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-        />
-    </svg>
-);
-
 export default function BookCard({ bookData }: BookCardProps) {
-    const { model: book, category, pastel, oldPrice, hasPurchased, downloadUrl } = bookData;
+    const { model: book, category, pastel, oldPrice, hasPurchased, downloadUrl, isFavorite, isInCart } = bookData;
 
-    function handleBuy(e: React.FormEvent) {
+    const [isAddingToCart, setIsAddingToCart] = useState(false);
+    const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
+
+    function handleAddToCart(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        router.post(`/checkout/${book.id}`);
+        setIsAddingToCart(true);
+        router.post(`/cart/${book.id}`, {}, {
+            preserveState: true,
+            preserveScroll: true,
+            onFinish: () => setIsAddingToCart(false),
+        });
+    }
+
+    function handleToggleFavorite(e: React.MouseEvent) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsTogglingFavorite(true);
+        router.post(`/favorites/${book.id}/toggle`, {}, {
+            preserveState: true,
+            preserveScroll: true,
+            onFinish: () => setIsTogglingFavorite(false),
+        });
     }
 
     return (
@@ -65,7 +51,7 @@ export default function BookCard({ bookData }: BookCardProps) {
                 className="block group/cover"
             >
                 {/* Book Cover */}
-                <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-muted ring-1 ring-border transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-0.5">
+                <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-muted ring-1 ring-border transition-all duration-300 group-hover:shadow-xs group-hover:-translate-y-0.5">
                     <BookCover
                         book={book}
                         pastel={pastel}
@@ -74,14 +60,36 @@ export default function BookCard({ bookData }: BookCardProps) {
                     />
 
                     {/* Favorite heart button */}
-                    <button
+                    <Button
                         type="button"
-                        aria-label={`Save ${book.title}`}
-                        onClick={(e) => e.preventDefault()}
-                        className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-foreground/70 opacity-0 backdrop-blur-sm transition-opacity hover:text-primary group-hover:opacity-100 shadow-xs cursor-pointer border border-border"
+                        variant="outline"
+                        size="icon"
+                        aria-label={isFavorite ? `Remove ${book.title} from favorites` : `Save ${book.title} to favorites`}
+                        onClick={handleToggleFavorite}
+                        disabled={isTogglingFavorite}
+                        className={cn(
+                            "absolute right-2 top-2 rounded-full border-0 ring-1 ring-border/50 shadow-xs  cursor-pointer disabled:opacity-100",
+                            isFavorite
+                                ? "opacity-100 text-rose-500 "
+                                : "text-foreground/70 hover:text-rose-500 opacity-0 group-hover:opacity-100"
+                        )}
                     >
-                        <HeartIcon />
-                    </button>
+                        {isTogglingFavorite ? (
+                            <HugeiconsIcon
+                                icon={Loading03Icon}
+                                size={14}
+                                strokeWidth={2}
+                                className="animate-spin text-rose-500"
+                            />
+                        ) : (
+                            <HugeiconsIcon
+                                icon={FavouriteIcon}
+                                size={14}
+                                strokeWidth={2}
+                                className={cn("transition-colors", isFavorite ? "fill-rose-500 stroke-rose-500 text-rose-500" : "")}
+                            />
+                        )}
+                    </Button>
                 </div>
 
                 {/* Card text details */}
@@ -117,35 +125,42 @@ export default function BookCard({ bookData }: BookCardProps) {
                 <div>
                     {hasPurchased ? (
                         <Button
-                            variant="success"
+                            variant="outline"
                             size="sm"
                             render={<a href={downloadUrl} />}
                         >
-                            <DownloadIcon />
+                            <HugeiconsIcon icon={Download01Icon} size={12} strokeWidth={2} />
                             Get
                         </Button>
+                    ) : isInCart ? (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            render={<Link href="/cart" />}
+                            className="gap-1.5 transition-all duration-200"
+                        >
+                            <HugeiconsIcon icon={ShoppingBasketDone01Icon} size={12} strokeWidth={2} className="shrink-0 text-primary" />
+                            In Cart
+                        </Button>
                     ) : (
-                        <form onSubmit={handleBuy}>
-                            <Button type="submit" size="sm" variant="secondary">
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 24 24"
-                                    width="12"
-                                    height="12"
-                                    fill="none"
-                                    className="shrink-0"
-                                >
-                                    <path
-                                        d="M2 3H4.5L6.5 14H19L21 6H6"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                    <circle cx="9" cy="19" r="1.5" fill="currentColor"/>
-                                    <circle cx="16.5" cy="19" r="1.5" fill="currentColor"/>
-                                </svg>
-                                Buy
+                        <form onSubmit={handleAddToCart}>
+                            <Button type="submit" size="sm" variant="secondary" disabled={isAddingToCart}>
+                                {isAddingToCart ? (
+                                    <>
+                                        <HugeiconsIcon
+                                            icon={Loading03Icon}
+                                            size={12}
+                                            strokeWidth={2}
+                                            className="animate-spin text-current shrink-0"
+                                        />
+                                        Adding
+                                    </>
+                                ) : (
+                                    <>
+                                        <HugeiconsIcon icon={ShoppingBasket01Icon} size={12} strokeWidth={2} className="shrink-0" />
+                                        Add
+                                    </>
+                                )}
                             </Button>
                         </form>
                     )}

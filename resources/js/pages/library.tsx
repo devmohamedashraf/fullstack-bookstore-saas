@@ -6,30 +6,14 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import {
+    ArrowDown01Icon,
+    Search01Icon,
+    FilterIcon,
+    Book02Icon,
+    AlertCircleIcon,
+} from "@hugeicons/core-free-icons";
 import type { BookData, Book } from "@/types";
-
-/* ─── Icon Components ─── */
-
-const SearchIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" className="text-muted-foreground shrink-0 transition-colors group-focus-within:text-primary">
-        <path d="M17.5 17.5L22 22" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M20 11C20 6.02944 15.9706 2 11 2C6.02944 2 2 6.02944 2 11C2 15.9706 6.02944 20 11 20C15.9706 20 20 15.9706 20 11Z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
-    </svg>
-);
-
-const FilterIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" className="text-current">
-        <path d="M3 6H21M6 12H18M10 18H14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-);
-
-const BookAlertIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="40" height="40" fill="none" className="text-muted-foreground mx-auto mb-4">
-        <path d="M19 22H7.5C5.01472 22 3 19.9853 3 17.5V6.5C3 4.01472 5.01472 2 7.5 2H19V22Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-        <path d="M19 15H7.5C6.11929 15 5 16.1193 5 17.5C5 18.8807 6.11929 20 7.5 20H19V15Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-    </svg>
-);
 
 /* ─── Props ─── */
 
@@ -94,7 +78,7 @@ function Library({ books, processedBooks, categories }: LibraryProps) {
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                     <div>
                         <div className="flex items-center gap-3">
-                            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                            <span className="text-xs font-bold text-primary">
                                 Catalog Exploration
                             </span>
                             <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
@@ -115,9 +99,9 @@ function Library({ books, processedBooks, categories }: LibraryProps) {
                     {/* Borderless spacious search input */}
                     <div className="flex flex-1 max-w-xl items-center gap-2 rounded-full border border-border bg-card p-1.5 shadow-sm focus-within:border-foreground/30 focus-within:ring-1 focus-within:ring-border group transition-all duration-200">
                         <div className="flex flex-1 items-center gap-2 pl-3">
-                            <SearchIcon />
+                            <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={2.2} className="text-muted-foreground shrink-0 transition-colors group-focus-within:text-primary" />
                             <input
-                                type="search"
+                                type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Search by title, author, description, or keyword..."
@@ -126,27 +110,30 @@ function Library({ books, processedBooks, categories }: LibraryProps) {
                         </div>
                     </div>
 
-                    {/* Sorting dropdown */}
-                    <div className="flex items-center gap-2 shrink-0">
-                        <label htmlFor="sort-select" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                            <FilterIcon />
-                            Sort by
-                        </label>
-                        <Select value={sortBy} onValueChange={(val: string | null) => { if (val) setSortBy(val as SortOption); }}>
-                            <SelectTrigger
-                                id="sort-select"
-                                className="h-10 rounded-full border border-border bg-card pl-4 pr-3.5 text-xs text-foreground font-medium hover:border-foreground/30 focus:outline-none focus:ring-1 focus:ring-primary/20 cursor-pointer w-[160px] flex items-center justify-between gap-1"
-                            >
-                                <SelectValue placeholder="Sort by" />
-                                <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={1.5} className="text-muted-foreground" />
-                            </SelectTrigger>
-                            <SelectContent align="end">
-                                <SelectItem value="newest">Newest First</SelectItem>
-                                <SelectItem value="price_asc">Price: Low to High</SelectItem>
-                                <SelectItem value="price_desc">Price: High to Low</SelectItem>
-                                <SelectItem value="rating">Rating: High to Low</SelectItem>
-                            </SelectContent>
-                        </Select>
+                    {/* Filters & Sorting */}
+                    <div className="flex items-center gap-3 shrink-0 flex-wrap">
+                        {/* Sorting dropdown */}
+                        <div className="flex items-center gap-2">
+                            <label htmlFor="sort-select" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                                <HugeiconsIcon icon={FilterIcon} size={14} strokeWidth={2} className="text-current" />
+                                Sort by
+                            </label>
+                            <Select value={sortBy} onValueChange={(val: string | null) => { if (val) setSortBy(val as SortOption); }} items={{ newest: "Newest First", price_asc: "Price: Low to High", price_desc: "Price: High to Low", rating: "Rating: High to Low" }}>
+                                <SelectTrigger
+                                    id="sort-select"
+                                    className="h-10 rounded-full border border-border bg-card pl-4 pr-3.5 text-xs text-foreground font-medium hover:border-foreground/30 focus:outline-none focus:ring-1 focus:ring-primary/20 cursor-pointer w-[160px] flex items-center justify-between gap-1"
+                                >
+                                    <SelectValue placeholder="Sort by" />
+                                    <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={1.5} className="text-muted-foreground" />
+                                </SelectTrigger>
+                                <SelectContent align="end">
+                                    <SelectItem value="newest">Newest First</SelectItem>
+                                    <SelectItem value="price_asc">Price: Low to High</SelectItem>
+                                    <SelectItem value="price_desc">Price: High to Low</SelectItem>
+                                    <SelectItem value="rating">Rating: High to Low</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
                 </div>
 
@@ -186,11 +173,12 @@ function Library({ books, processedBooks, categories }: LibraryProps) {
                     </ul>
                 ) : processedBooks.length > 0 ? (
                     <div className="mt-4 rounded-2xl border border-border bg-card p-12 text-center shadow-xs">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none" className="mx-auto text-muted-foreground mb-3">
-                            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" />
-                            <path d="M12 8V12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                            <circle cx="12" cy="16" r="1" fill="currentColor" />
-                        </svg>
+                        <HugeiconsIcon
+                            icon={AlertCircleIcon}
+                            size={32}
+                            strokeWidth={2}
+                            className="mx-auto text-muted-foreground mb-3"
+                        />
                         <p className="text-base font-semibold text-foreground">
                             No books match your criteria.
                         </p>
@@ -212,7 +200,12 @@ function Library({ books, processedBooks, categories }: LibraryProps) {
                     </div>
                 ) : (
                     <div className="text-center py-20 border border-border bg-card rounded-2xl font-sans">
-                        <BookAlertIcon />
+                        <HugeiconsIcon
+                            icon={Book02Icon}
+                            size={40}
+                            strokeWidth={1.8}
+                            className="text-muted-foreground mx-auto mb-4"
+                        />
                         <h3 className="text-base font-bold text-foreground mb-1">
                             No publications available
                         </h3>

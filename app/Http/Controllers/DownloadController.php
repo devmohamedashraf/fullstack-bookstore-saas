@@ -34,12 +34,17 @@ class DownloadController extends Controller
             abort(404, 'The requested file could not be found.');
         }
 
-        // 4. Generate secure temporary download stream
+        // 4. Enforce strict PDF-only download policy
         $extension = pathinfo($path, PATHINFO_EXTENSION);
+        if (strtolower($extension) !== 'pdf') {
+            abort(403, 'Only PDF downloads are allowed.');
+        }
+
+        // 5. Generate secure temporary download stream
         $filename = sprintf('%s.%s', Str::slug($book->title), $extension);
 
         return Storage::disk('local')->download($path, $filename, [
-            'Content-Type' => $extension === 'pdf' ? 'application/pdf' : 'application/octet-stream',
+            'Content-Type' => 'application/pdf',
             'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
         ]);
     }

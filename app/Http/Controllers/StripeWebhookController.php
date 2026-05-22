@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PurchasedBook;
@@ -85,19 +86,28 @@ class StripeWebhookController extends Controller
 
             $userId = isset($session['metadata']['user_id']) ? (int) $session['metadata']['user_id'] : null;
             $bookId = $session['metadata']['book_id'] ?? null;
+            $bookIdsString = $session['metadata']['book_ids'] ?? null;
             $sessionId = $session['id'];
             $paymentIntentId = $session['payment_intent'] ?? null;
 
-            if (! $userId || ! $bookId) {
-                Log::error('Stripe Webhook checkout.session.completed lacks user_id or book_id metadata', [
+            if (! $userId || (! $bookId && ! $bookIdsString)) {
+                Log::error('Stripe Webhook checkout.session.completed lacks user_id, book_id, or book_ids metadata', [
                     'session_id' => $sessionId,
                 ]);
 
                 return response()->json(['error' => 'Missing metadata'], 400);
             }
 
+            // Parse book IDs list
+            $bookIds = [];
+            if ($bookIdsString) {
+                $bookIds = explode(',', $bookIdsString);
+            } elseif ($bookId) {
+                $bookIds = [$bookId];
+            }
+
             try {
-                DB::transaction(function () use ($sessionId, $paymentIntentId, $userId, $bookId, $session) {
+                DB::transaction(function () use ($sessionId, $paymentIntentId, $userId, $bookIds, $session) {
                     // Update or create Order
                     $order = Order::where('stripe_checkout_session_id', $sessionId)->first();
 
@@ -114,11 +124,14 @@ class StripeWebhookController extends Controller
                             'stripe_payment_intent_id' => $paymentIntentId,
                         ]);
 
-                        OrderItem::create([
-                            'order_id' => $order->id,
-                            'book_id' => $bookId,
-                            'price_minor_units' => (int) ($session['amount_total'] ?? 0),
-                        ]);
+                        foreach ($bookIds as $id) {
+                            $book = Book::find($id);
+                            OrderItem::create([
+                                'order_id' => $order->id,
+                                'book_id' => $id,
+                                'price_minor_units' => $book ? $book->price_minor_units : 0,
+                            ]);
+                        }
                     } else {
                         $order->update([
                             'status' => 'completed',
@@ -126,18 +139,20 @@ class StripeWebhookController extends Controller
                         ]);
                     }
 
-                    // Fulfill entitlement
-                    PurchasedBook::firstOrCreate([
-                        'user_id' => $userId,
-                        'book_id' => $bookId,
-                    ], [
-                        'unlocked_at' => now(),
-                    ]);
+                    // Fulfill entitlements
+                    foreach ($bookIds as $id) {
+                        PurchasedBook::firstOrCreate([
+                            'user_id' => $userId,
+                            'book_id' => $id,
+                        ], [
+                            'unlocked_at' => now(),
+                        ]);
+                    }
 
                     Log::info('Order successfully fulfilled via Stripe Webhook', [
                         'order_id' => $order->id,
                         'user_id' => $userId,
-                        'book_id' => $bookId,
+                        'book_ids' => $bookIds,
                     ]);
                 });
             } catch (\Exception $e) {

@@ -5,8 +5,12 @@ declare(strict_types=1);
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\CartCheckoutController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CartItemController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\OrderController;
@@ -34,6 +38,16 @@ Route::middleware('auth')->group(function (): void {
     // File Vault Downloader
     Route::get('/books/{book}/download', DownloadController::class)->name('books.download');
 
+    // Favorites Toggling
+    Route::post('/favorites/{book}/toggle', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
+
+    // Shopping Cart
+    Route::get('/cart', CartController::class)->name('cart');
+    Route::delete('/cart', [CartItemController::class, 'clear'])->name('cart.clear');
+    Route::post('/cart/checkout', CartCheckoutController::class)->name('cart.checkout');
+    Route::post('/cart/{book}', [CartItemController::class, 'store'])->name('cart.add');
+    Route::delete('/cart/{book}', [CartItemController::class, 'destroy'])->name('cart.remove');
+
     // Stripe Checkout Initiation
     Route::post('/checkout/{book}', CheckoutController::class)->name('checkout.start');
 
@@ -44,7 +58,8 @@ Route::middleware('auth')->group(function (): void {
     Route::prefix('account')->group(function (): void {
         Route::get('/', [AccountController::class, 'show'])->name('account.show');
         Route::put('/', [AccountController::class, 'update'])->name('account.update');
-        Route::get('/orders', OrderController::class)->name('account.orders');
+        Route::get('/orders', [OrderController::class, 'index'])->name('account.orders');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])->name('account.orders.show');
     });
 });
 

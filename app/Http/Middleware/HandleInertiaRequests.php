@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
                     'name' => $user->name,
                     'email' => $user->email,
                     'initials' => strtoupper(substr($user->name, 0, 2)),
+                    'is_admin' => $user->isAdmin(),
                 ] : null,
             ],
             'flash' => [
@@ -54,6 +55,7 @@ class HandleInertiaRequests extends Middleware
                 'info' => $request->session()->get('info'),
             ],
             'csrfToken' => csrf_token(),
+            'cartCount' => $user ? $user->cartItems()->count() : 0,
             'books' => Book::all()->map(fn (Book $b) => [
                 'id' => $b->id,
                 'title' => $b->title,

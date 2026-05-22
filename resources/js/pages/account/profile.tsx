@@ -23,7 +23,7 @@ export default function Profile({ user }: ProfileProps) {
         email: user.email,
     });
 
-    function handleSubmit(e: React.FormEvent) {
+    function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         put("/account");
     }
@@ -32,7 +32,7 @@ export default function Profile({ user }: ProfileProps) {
         <AppLayout>
             <Head title="Account — Profile" />
 
-            <div className="max-w-4xl mx-auto">
+            <div className="max-w-6xl mx-auto">
                 {/* Page header */}
                 <div className="mb-8">
                     <h1 className="text-2xl font-bold text-foreground tracking-tight">Account</h1>

@@ -3,7 +3,7 @@ import { Head, Link, useForm } from "@inertiajs/react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ViewIcon, ViewOffIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ViewIcon, ViewOffIcon, Tick02Icon, Loading03Icon } from "@hugeicons/core-free-icons";
 
 /* ─── Page ─── */
 
@@ -17,7 +17,7 @@ function Register() {
         password_confirmation: "",
     });
 
-    function handleSubmit(e: React.FormEvent) {
+    function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         post("/register");
     }
@@ -230,7 +230,12 @@ function Register() {
                                 >
                                     {processing ? (
                                         <span className="flex items-center gap-2">
-                                            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                                            <HugeiconsIcon
+                                                icon={Loading03Icon}
+                                                size={14}
+                                                strokeWidth={2}
+                                                className="animate-spin text-current shrink-0"
+                                            />
                                             Creating account…
                                         </span>
                                     ) : (
