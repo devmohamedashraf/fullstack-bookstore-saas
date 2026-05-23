@@ -49,7 +49,7 @@ export default function Header({ onSearchClick }: HeaderProps) {
                     href="/"
                     className="flex items-center"
                 >
-                    <img src="/logo.svg" alt="Paperback Logo" className="h-7 w-auto" />
+                    <img src="/logo.svg" alt="Scribe Logo" className="h-7 w-auto" />
                 </Link>
 
                 {/* Navigation Actions */}

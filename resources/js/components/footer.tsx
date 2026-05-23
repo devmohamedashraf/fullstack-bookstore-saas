@@ -16,7 +16,7 @@ export default function Footer() {
                     {/* Column 1: Brand & Tagline */}
                     <div className="flex flex-col items-start gap-4">
                         <Link href="/" className="transition-transform duration-200 active:scale-95">
-                            <img src="/logo.svg" alt="Paperback Logo" className="h-6 w-auto" />
+                            <img src="/logo.svg" alt="Scribe Logo" className="h-6 w-auto" />
                         </Link>
                         <p className="mt-2 text-xs leading-relaxed text-muted-foreground/80 max-w-xs">
                             Carefully curated systems design manuals, architectural deep-dives, and production-grade guidebooks for modern software engineering teams.
@@ -104,7 +104,7 @@ export default function Footer() {
 
                 {/* Divider & Copyright */}
                 <div className="border-t border-border/40 mt-12 pt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-xs text-muted-foreground/75">
-                    <p>&copy; {new Date().getFullYear()} Paperback Bookstore. Premium Developer Publications.</p>
+                    <p>&copy; {new Date().getFullYear()} Scribe Bookstore. Premium Developer Publications.</p>
                     
                     {/* Formats Info */}
                     <div className="flex items-center gap-2 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-widest">

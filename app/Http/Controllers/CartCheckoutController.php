@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Models\Book;
-use App\Models\Order;
-use App\Models\OrderItem;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 class CartCheckoutController extends Controller
 {
     /**
      * Handle the multi-item cart checkout.
      */
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(Request $request): Response
     {
         $user = $request->user();
 
@@ -43,7 +41,6 @@ class CartCheckoutController extends Controller
         try {
             // 3. Construct Stripe line items
             $lineItems = [];
-            $totalAmountMinorUnits = 0;
             $purchaseIds = [];
 
             foreach ($booksToPurchase as $book) {
@@ -52,13 +49,14 @@ class CartCheckoutController extends Controller
                         'currency' => 'usd',
                         'product_data' => [
                             'name' => $book->title,
-                            'description' => $book->description ?? 'Premium Digital Ebook download',
+                            'images' => $book->cover_image_path
+                                ? [url(\Storage::disk('public')->url($book->cover_image_path))]
+                                : [],
                         ],
-                        'unit_amount' => $book->price_minor_units,
+                        'unit_amount' => (int) round($book->price * 100),
                     ],
                     'quantity' => 1,
                 ];
-                $totalAmountMinorUnits += $book->price_minor_units;
                 $purchaseIds[] = $book->id;
             }
 
@@ -68,32 +66,12 @@ class CartCheckoutController extends Controller
                 'cancel_url' => route('cart'),
                 'metadata' => [
                     'user_id' => (string) $user->id,
-                    'book_ids' => implode(',', $purchaseIds),
+                    'cart_id' => (string) $user->cart->id,
                 ],
             ]);
 
-            // 5. Pre-create the pending Order in database
-            $order = Order::create([
-                'user_id' => $user->id,
-                'stripe_checkout_session_id' => $checkout->id,
-                'amount_minor_units' => $totalAmountMinorUnits,
-                'status' => 'pending',
-            ]);
-
-            // 6. Create OrderItems for each book
-            foreach ($booksToPurchase as $book) {
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'book_id' => $book->id,
-                    'price_minor_units' => $book->price_minor_units,
-                ]);
-            }
-
-            // 7. Clear the cart after successful checkout initiation
-            $user->cartItems()->delete();
-
-            // 8. Redirect to Stripe's hosted checkout page
-            return redirect()->away($checkout->url);
+            // 5. Redirect to Stripe's hosted checkout page (Inertia friendly)
+            return Inertia::location($checkout->url);
 
         } catch (\Exception $e) {
             Log::error('Stripe Cart checkout exception', [

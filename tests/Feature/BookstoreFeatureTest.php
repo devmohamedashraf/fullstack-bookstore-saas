@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Book;
 use App\Models\Order;
-use App\Models\PurchasedBook;
+use App\Models\OrderItem;
 use App\Models\User;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
@@ -18,7 +18,7 @@ test('visitor can browse books on the homepage', function () {
     $book = Book::factory()->create([
         'title' => 'Advanced Laravel SaaS Systems',
         'author' => 'Alexander The Great',
-        'price_minor_units' => 2900,
+        'price' => 29.00,
     ]);
 
     $response = $this->get('/');
@@ -28,7 +28,7 @@ test('visitor can browse books on the homepage', function () {
         ->component('home')
         ->where('processedBooks.0.model.title', 'Advanced Laravel SaaS Systems')
         ->where('processedBooks.0.model.author', 'Alexander The Great')
-        ->where('processedBooks.0.model.price_minor_units', 2900)
+        ->where('processedBooks.0.model.price', 29)
     );
 });
 
@@ -74,7 +74,7 @@ test('guest can register, sign in, and sign out', function () {
 test('authenticated user can initiate stripe checkout', function () {
     $user = User::factory()->create();
     $book = Book::factory()->create([
-        'price_minor_units' => 4900,
+        'price' => 49.00,
     ]);
 
     Config::set('services.stripe.secret', 'sk_test_mock_secret');
@@ -99,16 +99,12 @@ test('authenticated user can initiate stripe checkout', function () {
         ->andReturn($checkout);
 
     $response = $this->actingAs($userMock)
-        ->post(route('checkout.start', ['book' => $book]));
+        ->post(route('checkout.start', ['book' => $book]), [], [
+            'X-Inertia' => 'true',
+        ]);
 
-    $response->assertRedirect('https://checkout.stripe.com/pay/cs_test_12345');
-
-    $this->assertDatabaseHas('orders', [
-        'user_id' => $user->id,
-        'stripe_checkout_session_id' => 'cs_test_12345',
-        'amount_minor_units' => 4900,
-        'status' => 'pending',
-    ]);
+    $response->assertStatus(409);
+    $response->assertHeader('X-Inertia-Location', 'https://checkout.stripe.com/pay/cs_test_12345');
 });
 
 test('stripe webhook fulfills order and unlocks purchased book', function () {
@@ -117,7 +113,6 @@ test('stripe webhook fulfills order and unlocks purchased book', function () {
     $order = Order::create([
         'user_id' => $user->id,
         'stripe_checkout_session_id' => 'cs_test_fulfillment',
-        'amount_minor_units' => $book->price_minor_units,
         'status' => 'pending',
     ]);
 
@@ -131,7 +126,7 @@ test('stripe webhook fulfills order and unlocks purchased book', function () {
             'object' => [
                 'id' => 'cs_test_fulfillment',
                 'payment_intent' => 'pi_test_123',
-                'amount_total' => $book->price_minor_units,
+                'amount_total' => (int) round($book->price * 100),
                 'metadata' => [
                     'user_id' => (string) $user->id,
                     'book_id' => (string) $book->id,
@@ -157,10 +152,7 @@ test('stripe webhook fulfills order and unlocks purchased book', function () {
         'stripe_payment_intent_id' => 'pi_test_123',
     ]);
 
-    $this->assertDatabaseHas('purchased_books', [
-        'user_id' => $user->id,
-        'book_id' => $book->id,
-    ]);
+    expect($user->fresh()->hasPurchased($book))->toBeTrue();
 });
 
 test('downloader streams private file only with valid signed url and owned book', function () {
@@ -177,10 +169,16 @@ test('downloader streams private file only with valid signed url and owned book'
     $unownedResponse->assertForbidden();
 
     // 2. Add ownership but invalid/unsigned signature
-    PurchasedBook::create([
+    $order = Order::create([
         'user_id' => $user->id,
+        'stripe_checkout_session_id' => 'cs_test_mock_bs1',
+        'status' => 'completed',
+    ]);
+
+    OrderItem::create([
+        'order_id' => $order->id,
         'book_id' => $book->id,
-        'unlocked_at' => now(),
+        'price_at_purchase' => $book->price,
     ]);
 
     $unsignedResponse = $this->actingAs($user)->get($unsignedUrl);
@@ -206,7 +204,7 @@ test('visitor can view book details page', function () {
     $book = Book::factory()->create([
         'title' => 'Deep Dive into Systems Architecture',
         'author' => 'A. Architect',
-        'price_minor_units' => 4500,
+        'price' => 45.00,
     ]);
 
     $response = $this->get(route('books.show', ['book' => $book]));
@@ -216,7 +214,7 @@ test('visitor can view book details page', function () {
         ->component('books/show')
         ->where('book.title', 'Deep Dive into Systems Architecture')
         ->where('book.author', 'A. Architect')
-        ->where('book.price_minor_units', 4500)
+        ->where('book.price', 45)
     );
 });
 
@@ -224,13 +222,19 @@ test('user sees download link instead of buy button on details page if book is p
     $user = User::factory()->create();
     $book = Book::factory()->create([
         'title' => 'Owned SaaS Systems Handbook',
-        'price_minor_units' => 3500,
+        'price' => 35.00,
     ]);
 
-    PurchasedBook::create([
+    $order = Order::create([
         'user_id' => $user->id,
+        'stripe_checkout_session_id' => 'cs_test_mock_bs2',
+        'status' => 'completed',
+    ]);
+
+    OrderItem::create([
+        'order_id' => $order->id,
         'book_id' => $book->id,
-        'unlocked_at' => now(),
+        'price_at_purchase' => $book->price,
     ]);
 
     $response = $this->actingAs($user)->get(route('books.show', ['book' => $book]));

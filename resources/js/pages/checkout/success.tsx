@@ -29,106 +29,131 @@ function Success({ order, book, isUnlocked, downloadUrl }: SuccessProps) {
 
     return (
         <>
-            <Head title="Purchase Complete - Paperback" />
+            <Head title="Receipt - Purchase Complete" />
 
-            <div className="max-w-2xl mx-auto py-12 md:py-16">
-                <div className="bg-card border border-border rounded-2xl p-8 md:p-12 text-center shadow-xs">
+            <div className="relative min-h-[70vh] flex items-center justify-center py-12 px-4 md:px-6">
+                {/* Subtle luxury ambient blur effect */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-emerald-500/[0.02] rounded-full blur-[120px] pointer-events-none" />
 
-                    {isUnlocked ? (
-                        <>
-                            <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-600">
-                                <HugeiconsIcon icon={Tick02Icon} size={28} strokeWidth={2.5} />
-                            </div>
-                            <h1 className="font-serif text-3xl text-foreground tracking-tight mb-3">
-                                Thank You for Your Purchase!
-                            </h1>
-                            <p className="text-muted-foreground max-w-md mx-auto mb-8 text-sm leading-relaxed">
-                                Your payment was captured successfully and your digital ebook entitlement has been unlocked.
-                            </p>
-                        </>
-                    ) : (
-                        <>
-                            <div className="w-16 h-16 bg-primary/5 border border-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 text-foreground">
-                                <HugeiconsIcon
-                                    icon={Loading03Icon}
-                                    size={28}
-                                    strokeWidth={2}
-                                    className="animate-spin text-current shrink-0"
-                                />
-                            </div>
-                            <h1 className="font-serif text-3xl text-foreground tracking-tight mb-3">
-                                Securing Your Order...
-                            </h1>
-                            <p className="text-muted-foreground max-w-md mx-auto mb-8 text-sm leading-relaxed">
-                                We are securing your digital copy. This page will refresh automatically once your purchase is verified.
-                            </p>
-                        </>
-                    )}
+                {/* Completely borderless, wider elegant content layout */}
+                <div className="relative w-full max-w-[540px] py-4">
+                    
+                    {/* Status Header */}
+                    <div className="text-center mb-8">
+                        {isUnlocked ? (
+                            <>
+                                <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 rounded-full mb-6 animate-scale-up">
+                                    <HugeiconsIcon icon={Tick02Icon} size={28} strokeWidth={2.5} />
+                                </div>
+                                <h1 className="text-3xl font-bold tracking-tight text-foreground font-sans">
+                                    Purchase Successful
+                                </h1>
+                                <p className="text-sm text-muted-foreground mt-2.5 max-w-md mx-auto leading-relaxed">
+                                    Your order has been verified and your digital copy is now ready in your permanent library.
+                                </p>
+                            </>
+                        ) : (
+                            <>
+                                <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/5 border border-primary/20 text-primary rounded-full mb-6">
+                                    <HugeiconsIcon
+                                        icon={Loading03Icon}
+                                        size={28}
+                                        strokeWidth={2}
+                                        className="animate-spin text-current shrink-0"
+                                    />
+                                </div>
+                                <h1 className="text-3xl font-bold tracking-tight text-foreground font-sans">
+                                    Verifying Your Payment
+                                </h1>
+                                <p className="text-sm text-muted-foreground mt-2.5 max-w-md mx-auto leading-relaxed">
+                                    We are securing your digital credentials. This page will refresh automatically.
+                                </p>
+                            </>
+                        )}
+                    </div>
 
-                    {/* Order details */}
-                    <div className="border border-border bg-background/50 rounded-xl p-6 text-left mb-8 flex flex-col gap-3">
-                        <h3 className="text-[10px] font-bold tracking-widest text-muted-foreground border-b border-border pb-2 mb-1">
-                            Receipt Summary
-                        </h3>
-                        <div className="flex justify-between text-sm">
-                            <span className="text-muted-foreground">Order ID:</span>
-                            <span className="font-mono text-foreground text-xs select-all">{order.id}</span>
+                    {/* Luxurious Receipt Summary Block */}
+                    <div className="space-y-4 mb-8 bg-white dark:bg-zinc-900 border border-border rounded-2xl p-4 md:p-8 text-sm shadow-xs">
+                        <div className="flex items-center justify-between border-b border-border/60 pb-4 mb-2">
+                            <span className="text-xs font-bold tracking-widest uppercase text-muted-foreground/80">
+                                Receipt Summary
+                            </span>
+                            <span className="text-xs font-mono text-muted-foreground/60 select-none">
+                                {new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                            </span>
                         </div>
+
+                        {/* Order ID */}
+                        <div className="flex items-baseline justify-between gap-3">
+                            <span className="text-xs text-muted-foreground shrink-0">Order Reference</span>
+                            <div className="flex-1 border-b border-dotted border-border/80" />
+                            <span className="font-mono text-foreground text-xs select-all shrink-0">
+                                {order.id}
+                            </span>
+                        </div>
+
+                        {/* Title */}
                         {book && (
                             <>
-                                <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Item:</span>
-                                    <span className="font-semibold text-foreground">{book.title}</span>
+                                <div className="flex items-baseline justify-between gap-3">
+                                    <span className="text-xs text-muted-foreground shrink-0">Publication</span>
+                                    <div className="flex-1 border-b border-dotted border-border/80" />
+                                    <span className="font-semibold text-foreground text-right truncate max-w-[220px]" title={book.title}>
+                                        {book.title}
+                                    </span>
                                 </div>
-                                <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">Author:</span>
-                                    <span className="font-semibold text-foreground">{book.author}</span>
+                                <div className="flex items-baseline justify-between gap-3">
+                                    <span className="text-xs text-muted-foreground shrink-0">Author</span>
+                                    <div className="flex-1 border-b border-dotted border-border/80" />
+                                    <span className="text-foreground text-right truncate max-w-[220px]">
+                                        {book.author}
+                                    </span>
                                 </div>
                             </>
                         )}
-                        <div className="flex justify-between text-sm">
-                            <span className="text-muted-foreground">Total Paid:</span>
-                            <span className="font-bold text-foreground">
-                                ${(order.amount_minor_units / 100).toFixed(2)}
+
+                        {/* Price Paid */}
+                        <div className="flex items-baseline justify-between gap-3 pt-1">
+                            <span className="text-xs text-muted-foreground shrink-0">Amount Charged</span>
+                            <div className="flex-1 border-b border-dotted border-border/80" />
+                            <span className="font-bold text-foreground text-base shrink-0">
+                                ${order.total.toFixed(2)}
                             </span>
-                        </div>
-                        <div className="flex justify-between text-sm items-center mt-1 border-t border-border/60 pt-3">
-                            <span className="text-muted-foreground">Status:</span>
-                            {isUnlocked || order.status === "completed" ? (
-                                <span className="px-2.5 py-0.5 rounded-full text-[9px] font-semibold tracking-widest bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
-                                    Completed
-                                </span>
-                            ) : (
-                                <span className="px-2.5 py-0.5 rounded-full text-[9px] font-semibold tracking-widest bg-muted text-muted-foreground border border-border">
-                                    Pending
-                                </span>
-                            )}
                         </div>
                     </div>
 
-                    {/* Actions */}
+                    {/* Highly Polished Shadcn Buttons & Actions */}
                     <div className="flex flex-col gap-3">
                         {isUnlocked && downloadUrl ? (
-                            <Button variant="default" className="w-full rounded-full bg-emerald-600 hover:bg-emerald-700 text-white border-0" render={<a href={downloadUrl} />}>
-                                <HugeiconsIcon icon={Download01Icon} size={16} strokeWidth={1.5} className="mr-2" />
-                                Download Secure Ebook (PDF/EPUB)
+                            <Button 
+                                variant="default" 
+                                size="lg" 
+                                className="w-full h-12 rounded-xl text-sm font-semibold tracking-wide cursor-pointer active:scale-[0.98] transition-all flex items-center justify-center gap-2" 
+                                render={<Link href={`/account/orders/${order.id}`} />}
+                            >
+                                <HugeiconsIcon icon={Download01Icon} size={15} strokeWidth={2} className="mr-0.5" />
+                                Go to Order & Download Ebook
                             </Button>
                         ) : (
                             <Button
                                 onClick={() => window.location.reload()}
-                                className="w-full rounded-full"
-                                variant="secondary"
+                                size="lg"
+                                className="w-full h-12 rounded-xl text-sm font-semibold tracking-wide cursor-pointer active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                                variant="default"
                             >
-                                Refresh Page
+                                <HugeiconsIcon icon={Loading03Icon} size={15} className="animate-spin" />
+                                Refresh Status
                             </Button>
                         )}
 
-                        <Link
-                            href="/"
-                            className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors mt-4 block"
+                        <Button 
+                            variant="outline" 
+                            size="lg" 
+                            className="w-full h-12 rounded-xl text-sm font-semibold tracking-wide cursor-pointer active:scale-[0.98] transition-all" 
+                            render={<Link href="/" />}
                         >
                             Return to Bookstore Home
-                        </Link>
+                        </Button>
                     </div>
                 </div>
             </div>

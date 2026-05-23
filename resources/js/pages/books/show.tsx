@@ -67,7 +67,7 @@ function Show({ book, bookData, related, isInCart }: ShowProps) {
 
     return (
         <>
-            <Head title={`${book.title} - Paperback Digital Bookstore`} />
+            <Head title={`${book.title} - Scribe Digital Bookstore`} />
 
             <div className="mx-auto max-w-6xl">
                 {/* Breadcrumb */}
@@ -94,7 +94,7 @@ function Show({ book, bookData, related, isInCart }: ShowProps) {
                                 className="w-full h-full"
                             />
                             {bookData.hasPurchased && (
-                                <div className="absolute top-3 left-3 bg-emerald-600 text-white font-bold text-[10px] tracking-widest px-3 py-1 rounded-full shadow-md">
+                                <div className="absolute top-3 left-3 backdrop-blur-sm bg-emerald-500/90 text-white font-semibold text-[10px] tracking-wide px-3 py-1 rounded-full ring-1 ring-white/20">
                                     Owned
                                 </div>
                             )}
@@ -114,7 +114,7 @@ function Show({ book, bookData, related, isInCart }: ShowProps) {
                         {/* Price */}
                         <div className="mt-6 flex items-end gap-3">
                             <span className="text-3xl font-semibold tracking-tight text-foreground">
-                                ${formatPrice(book.price_minor_units)}
+                                ${formatPrice(book.price)}
                             </span>
                             {bookData.oldPrice && (
                                 <>
@@ -122,7 +122,7 @@ function Show({ book, bookData, related, isInCart }: ShowProps) {
                                         ${formatPrice(bookData.oldPrice)}
                                     </span>
                                     <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                                        Save {Math.round(((bookData.oldPrice - book.price_minor_units) / bookData.oldPrice) * 100)}%
+                                        Save {Math.round(((bookData.oldPrice - book.price) / bookData.oldPrice) * 100)}%
                                     </span>
                                 </>
                             )}
@@ -139,7 +139,7 @@ function Show({ book, bookData, related, isInCart }: ShowProps) {
                                 <Button
                                     render={<a href={bookData.downloadUrl} />}
                                     size="lg"
-                                    className="font-semibold transition-all active:scale-95 gap-2 h-9 rounded-full"
+                                    className="font-semibold gap-2 h-9 rounded-full"
                                 >
                                     <HugeiconsIcon icon={Download01Icon} size={16} strokeWidth={2} />
                                     Download Ebook
@@ -231,7 +231,7 @@ function Show({ book, bookData, related, isInCart }: ShowProps) {
                                         icon={FavouriteIcon}
                                         size={18}
                                         strokeWidth={2}
-                                        className={cn("transition-colors", isFavorite ? "text-rose-500" : "")}
+                                        className={cn("transition-colors", isFavorite ? "text-rose-500 [&_path]:fill-rose-500" : "")}
                                     />
                                 )}
                             </Button>

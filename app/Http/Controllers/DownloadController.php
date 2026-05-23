@@ -28,16 +28,16 @@ class DownloadController extends Controller
             abort(403, 'You do not own this book.');
         }
 
-        // 3. Verify file existence on the private local storage disk
+        // 3. Enforce strict PDF-only download policy
         $path = $book->private_file_path;
-        if (! Storage::disk('local')->exists($path)) {
-            abort(404, 'The requested file could not be found.');
-        }
-
-        // 4. Enforce strict PDF-only download policy
         $extension = pathinfo($path, PATHINFO_EXTENSION);
         if (strtolower($extension) !== 'pdf') {
             abort(403, 'Only PDF downloads are allowed.');
+        }
+
+        // 4. Verify file existence on the private local storage disk
+        if (! Storage::disk('local')->exists($path)) {
+            abort(404, 'The requested file could not be found.');
         }
 
         // 5. Generate secure temporary download stream

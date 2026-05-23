@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('author');
             $table->text('description')->nullable();
-            $table->unsignedInteger('price_minor_units');
+            $table->decimal('price', 8, 2);
             $table->string('cover_image_path')->nullable();
             $table->string('private_file_path');
             $table->timestamps();

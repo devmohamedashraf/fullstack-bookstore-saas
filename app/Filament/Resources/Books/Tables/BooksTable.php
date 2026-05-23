@@ -35,9 +35,9 @@ class BooksTable
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('price_minor_units')
+                TextColumn::make('price')
                     ->label('Price')
-                    ->money('USD', divideBy: 100)
+                    ->money('USD')
                     ->sortable(),
 
                 TextColumn::make('created_at')

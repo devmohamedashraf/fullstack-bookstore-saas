@@ -1,58 +1,158 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Scribe — Digital Bookstore SaaS
 
+A modern, production-grade Digital Ebook Bookstore SaaS built with high design quality, maximum security, and best practices.
+
+**Featuring a custom, premium UI/UX design with exceptional attention to typography, layout harmony, and interactive micro-animations.**
+
+Built with **Laravel 13**, **React 19 (Inertia.js v3)**, **Tailwind CSS v4**, **Filament v5**, and **Stripe**.
+
+---
+
+## Features
+
+### Modern Glassmorphic SPA
+* **Immersive Interface**: Sleek client-side SPA designed with dark modes, curated pastel card themes, harmony HSL palettes, and fluid React micro-animations.
+* **Inertia.js v3 Powered**: Blazing fast SPA feel with zero-API-boilerplate server-side routing, deferred props, layout prop states, and instant navigation.
+
+### Smart Cart & Catalog
+* **Database Synchronization**: Shopping cart state is synced directly with the database for authenticated users.
+* **Refactored Architecture**: Consolidated into a clean RESTful controller to maintain maximum codebase elegance.
+
+### Secure Checkout (Dual-Path Stripe)
+* **Flexible Purchasing**: Supports single-book checkout directly from product pages, as well as multi-item cart checkouts.
+* **Resilient Order Fulfillment**: Asynchronous webhook-based fulfillment paired with a reliable synchronous fallback redirection to completely eliminate race conditions.
+* **Stripe Customization**: Real book cover images are uploaded directly to Stripe's payment screens, and lengthy book descriptions are omitted to ensure high design clarity.
+
+### Private Ebook Vault
+* **High-Security Storage**: Ebooks are stored privately inside the secure storage disk.
+* **Temporary Download Links**: Served to verified owners via cryptographically signed URLs (valid for 15 minutes) to completely prevent unauthorized file sharing.
+
+### Administrative Control
+* **Filament v5 Admin Panel**: Full administrative control over users, orders, and ebook catalog, populated with real-time statistics widgets, audit logs, and interactive charts.
+
+### Reliable Testing Suite
+* **Robust Coverage**: Comprehensive feature test coverage with Pest PHP, verifying cart transactions, download permissions, auth redirects, and mock Stripe API payloads.
+
+---
+
+## Technology Stack
+
+* **PHP Version**: `8.4` (utilizing constructor property promotion, explicit strict typehints, and static initializers)
+* **Framework**: `Laravel 13`
+* **Frontend**: `React 19` (TypeScript, Vite, `@inertiajs/react` v3)
+* **Styling**: `Tailwind CSS v4`
+* **Billing**: `Laravel Cashier v16` (integrated with Stripe API)
+* **Admin Portal**: `Filament v5` (Livewire v4)
+* **Testing**: `Pest PHP v4` (with Mockery integration)
+* **Code Formatter**: `Laravel Pint`
+
+---
+
+## Project Architecture
+
+### Core Backend Controllers
+* **[CartController](app/Http/Controllers/CartController.php)**: Consolidated RESTful resource managing index, store, destroy, and clear actions. Ebooks are digital and do not track redundant quantities.
+* **[CheckoutController](app/Http/Controllers/CheckoutController.php)**: Invokable controller orchestrating instant single-book Stripe sessions and secure order landing callbacks (`success`).
+* **[CartCheckoutController](app/Http/Controllers/CartCheckoutController.php)**: Direct multi-item checkout session builder integrated with cover image assets.
+* **[DownloadController](app/Http/Controllers/DownloadController.php)**: Secured downloader ensuring users cannot stream files they don't own, backed by cryptographic signature verification.
+* **[StripeWebhookController](app/Http/Controllers/StripeWebhookController.php)**: Manual signature verification and asynchronous fulfillment worker.
+
+### Frontend Components
+* **[Cart Page Component](resources/js/pages/cart.tsx)**: Modern responsive cart dashboard built with beautiful warning banners for duplicate book checking, price calculations, and Stripe redirections.
+* **[Book Showcase Page](resources/js/pages/books/show.tsx)**: Premium detail layout including related books, favorites buttons, and dynamic Buy vs Download states.
+
+---
+
+## Application Showcase
+
+### Catalog Showcase
+A stunning landing and discovery layout utilizing curated color harmonies, custom animations, and responsive book grids.
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="public/screenshots/homepage.png" alt="Catalog Showcase" width="100%" style="border-radius: 8px; box-shadow: 0 4px 30px rgba(0,0,0,0.15);" />
 </p>
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Sleek Book Details & Smart Cart
+Frictionless single-book checkout details page and unified database-synchronized shopping cart.
+<p align="center">
+  <img src="public/screenshots/book-details.png" alt="Book Details" width="49%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);" />
+  <img src="public/screenshots/cart.png" alt="Smart Cart" width="49%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);" />
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Orders & Account History
+Secure downloadable order summary and historical purchase tracking.
+<p align="center">
+  <img src="public/screenshots/account-orders.png" alt="Account Orders" width="49%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);" />
+  <img src="public/screenshots/order-details.png" alt="Order Details" width="49%" style="border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);" />
+</p>
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Installation & Setup
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Ensure you have [Docker](https://www.docker.com) installed on your machine.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+### 1. Clone the Repository
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/yourusername/laravel-bookstore-saas.git
+cd laravel-bookstore-saas
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Configure Environment Variables
+Copy the template `.env` file:
+```bash
+cp .env.example .env
+```
+Ensure you update your `STRIPE_KEY` and `STRIPE_SECRET` variables.
 
-## Contributing
+### 3. Spin up Laravel Sail
+Start the Docker environments in the background:
+```bash
+./vendor/bin/sail up -d
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 4. Install Dependencies
+Run composer and node package installations:
+```bash
+./vendor/bin/sail composer install
+./vendor/bin/sail npm install
+```
 
-## Code of Conduct
+### 5. Generate Key & Run Migrations
+Run the application key generator and seed the database with premium mock books, users, and admin data:
+```bash
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail artisan storage:link
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 6. Run Dev Server
+Launch Vite to bundle your Inertia/React SPA assets:
+```bash
+./vendor/bin/sail npm run dev
+```
+Open [http://localhost:8000](http://localhost:8000) in your browser.
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Testing
+
+The codebase is programmatically backed by an extensive Pest PHP test suite. Run the tests in compact mode:
+
+```bash
+./vendor/bin/sail test --compact
+```
+
+To run Pint and enforce code style compliance:
+```bash
+./vendor/bin/sail pint --dirty
+```
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The Scribe application is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

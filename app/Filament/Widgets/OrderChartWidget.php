@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Widgets;
 
-use App\Models\Order;
+use App\Models\OrderItem;
 use Filament\Widgets\ChartWidget;
 
 class OrderChartWidget extends ChartWidget
@@ -24,12 +24,12 @@ class OrderChartWidget extends ChartWidget
             $monthStart = $month->copy()->startOfMonth();
             $monthEnd = $month->copy()->endOfMonth();
 
-            $monthSalesCents = (int) Order::query()
-                ->where('status', 'completed')
-                ->whereBetween('created_at', [$monthStart, $monthEnd])
-                ->sum('amount_minor_units');
+            $monthSales = (float) OrderItem::whereHas('order', function ($query) use ($monthStart, $monthEnd) {
+                $query->where('status', 'completed')
+                    ->whereBetween('created_at', [$monthStart, $monthEnd]);
+            })->sum('price_at_purchase');
 
-            $data[] = $monthSalesCents / 100;
+            $data[] = $monthSales;
             $labels[] = $month->format('M Y');
         }
 

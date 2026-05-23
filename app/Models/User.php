@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
@@ -21,8 +23,7 @@ use Laravel\Cashier\Billable;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
-    /** @use HasFactory<UserFactory> */
-    use Billable, HasFactory, Notifiable;
+    use Billable, HasFactory, HasUuids, Notifiable;
 
     /**
      * Check if the user is an administrator.
@@ -71,19 +72,19 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * Get the purchased books mapped to the user.
+     * Get the user's cart.
      */
-    public function purchasedBooks(): HasMany
+    public function cart(): HasOne
     {
-        return $this->hasMany(PurchasedBook::class);
+        return $this->hasOne(Cart::class);
     }
 
     /**
      * Get the items in the user's shopping cart.
      */
-    public function cartItems(): HasMany
+    public function cartItems(): HasManyThrough
     {
-        return $this->hasMany(CartItem::class);
+        return $this->hasManyThrough(CartItem::class, Cart::class);
     }
 
     /**
@@ -93,6 +94,11 @@ class User extends Authenticatable implements FilamentUser
     {
         $bookId = $book instanceof Book ? $book->id : $book;
 
-        return $this->purchasedBooks()->where('book_id', $bookId)->exists();
+        return $this->orders()
+            ->where('status', 'completed')
+            ->whereHas('items', function ($query) use ($bookId) {
+                $query->where('book_id', $bookId);
+            })
+            ->exists();
     }
 }

@@ -9,7 +9,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 test('guest cannot access admin panel', function () {
-    $this->get('/admin')->assertRedirect('/admin/login');
+    $this->get('/admin')->assertRedirect('/login');
 });
 
 test('regular user cannot access admin panel', function () {

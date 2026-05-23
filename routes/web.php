@@ -7,7 +7,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CartCheckoutController;
 use App\Http\Controllers\CartController;
-use App\Http\Controllers\CartItemController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\FavoriteController;
@@ -42,11 +41,11 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/favorites/{book}/toggle', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
 
     // Shopping Cart
-    Route::get('/cart', CartController::class)->name('cart');
-    Route::delete('/cart', [CartItemController::class, 'clear'])->name('cart.clear');
+    Route::get('/cart', [CartController::class, 'index'])->name('cart');
+    Route::delete('/cart', [CartController::class, 'clear'])->name('cart.clear');
     Route::post('/cart/checkout', CartCheckoutController::class)->name('cart.checkout');
-    Route::post('/cart/{book}', [CartItemController::class, 'store'])->name('cart.add');
-    Route::delete('/cart/{book}', [CartItemController::class, 'destroy'])->name('cart.remove');
+    Route::post('/cart/{book}', [CartController::class, 'store'])->name('cart.add');
+    Route::delete('/cart/{book}', [CartController::class, 'destroy'])->name('cart.remove');
 
     // Stripe Checkout Initiation
     Route::post('/checkout/{book}', CheckoutController::class)->name('checkout.start');

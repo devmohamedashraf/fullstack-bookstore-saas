@@ -62,7 +62,7 @@ class HandleInertiaRequests extends Middleware
                 'author' => $b->author,
                 'slug' => $b->slug,
                 'description' => $b->description,
-                'price_minor_units' => $b->price_minor_units,
+                'price' => $b->price,
                 'cover_image_path' => $b->cover_image_path,
                 'cover_image_url' => $b->cover_image_path ? \Storage::disk('public')->url($b->cover_image_path) : null,
             ])->all(),

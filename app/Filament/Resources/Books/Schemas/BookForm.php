@@ -34,15 +34,13 @@ class BookForm
                     ->required()
                     ->maxLength(255),
 
-                TextInput::make('price_minor_units')
+                TextInput::make('price')
                     ->label('Price')
                     ->required()
                     ->numeric()
                     ->prefix('$')
-                    ->dehydrateStateUsing(fn ($state) => $state !== null ? (int) (round((float) $state * 100)) : null)
-                    ->formatStateUsing(fn ($state) => $state !== null ? number_format($state / 100, 2, '.', '') : null)
                     ->placeholder('9.99')
-                    ->helperText('Input the price in dollars (e.g. 9.99). It will automatically store as cents in the database.'),
+                    ->helperText('Input the price in dollars (e.g. 9.99).'),
 
                 Textarea::make('description')
                     ->columnSpanFull()

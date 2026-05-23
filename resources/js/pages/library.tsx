@@ -54,9 +54,9 @@ function Library({ books, processedBooks, categories }: LibraryProps) {
         return [...filtered].sort((a, b) => {
             switch (sortBy) {
                 case "price_asc":
-                    return a.model.price_minor_units - b.model.price_minor_units;
+                    return a.model.price - b.model.price;
                 case "price_desc":
-                    return b.model.price_minor_units - a.model.price_minor_units;
+                    return b.model.price - a.model.price;
                 case "rating":
                     return b.rating - a.rating;
                 case "newest":

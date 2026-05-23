@@ -30,7 +30,7 @@ class AuthController extends Controller
     /**
      * Handle the login request.
      */
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request): RedirectResponse|\Symfony\Component\HttpFoundation\Response
     {
         $credentials = $request->validate([
             'email' => ['required', 'email', 'string'],

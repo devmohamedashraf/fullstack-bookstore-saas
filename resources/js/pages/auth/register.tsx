@@ -24,7 +24,7 @@ function Register() {
 
     return (
         <>
-            <Head title="Create Account - Paperback" />
+            <Head title="Create Account - Scribe" />
 
             <div className="min-h-screen flex">
                 {/* Left: Brand Panel */}
@@ -46,7 +46,7 @@ function Register() {
                     <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16 w-full">
                         {/* Logo */}
                         <Link href="/" className="inline-flex items-center gap-2.5 w-fit">
-                            <img src="/logo.svg" alt="Paperback" className="h-6 w-auto brightness-0 invert" />
+                            <img src="/logo.svg" alt="Scribe" className="h-6 w-auto brightness-0 invert" />
                         </Link>
 
                         {/* Main copy */}
@@ -85,7 +85,7 @@ function Register() {
                     {/* Mobile header */}
                     <div className="flex items-center justify-between p-6 lg:hidden">
                         <Link href="/">
-                            <img src="/logo.svg" alt="Paperback" className="h-6 w-auto" />
+                            <img src="/logo.svg" alt="Scribe" className="h-6 w-auto" />
                         </Link>
                         <Link href="/login" className="text-xs font-semibold text-primary hover:underline">
                             Sign in

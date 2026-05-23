@@ -12,13 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('cart_items', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('cart_id')->constrained()->cascadeOnDelete();
             $table->foreignUuid('book_id')->constrained()->cascadeOnDelete();
-            $table->unsignedInteger('quantity')->default(1);
             $table->timestamps();
 
-            $table->unique(['user_id', 'book_id']);
+            $table->unique(['cart_id', 'book_id']);
         });
     }
 

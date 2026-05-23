@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import type { ComponentType } from "react";
 
 createInertiaApp({
-    title: (title) => title ? `${title}` : "Paperback - Premium Digital Bookstore",
+    title: (title) => title ? `${title}` : "Scribe - Premium Digital Bookstore",
     resolve: (name) => {
         const pages = import.meta.glob<{ default: ComponentType }>("./pages/**/*.tsx", {
             eager: true,

@@ -26,19 +26,23 @@ class Book extends Model
     protected $guarded = [];
 
     /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'price' => 'float',
+        ];
+    }
+
+    /**
      * Get the order items for the book.
      */
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
-    }
-
-    /**
-     * Get the purchased listings of this book.
-     */
-    public function purchases(): HasMany
-    {
-        return $this->hasMany(PurchasedBook::class);
     }
 
     /**

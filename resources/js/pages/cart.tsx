@@ -53,7 +53,7 @@ function Cart({ cartItems, purchasedBookIds }: CartProps) {
     );
 
     const subtotal = useMemo(
-        () => checkoutItems.reduce((sum, ci) => sum + ci.book.price_minor_units, 0),
+        () => checkoutItems.reduce((sum, ci) => sum + ci.book.price, 0),
         [checkoutItems]
     );
 
@@ -84,7 +84,7 @@ function Cart({ cartItems, purchasedBookIds }: CartProps) {
     if (cartItems.length === 0) {
         return (
             <>
-                <Head title="Cart — Paperback" />
+                <Head title="Cart — Scribe" />
 
                 <div className="flex flex-col items-center justify-center text-center py-32 max-w-md mx-auto select-none">
                     <div className="relative mb-10">
@@ -115,7 +115,7 @@ function Cart({ cartItems, purchasedBookIds }: CartProps) {
     /* ─── Cart with Items ─── */
     return (
         <>
-            <Head title="Cart — Paperback" />
+            <Head title="Cart — Scribe" />
 
             <div className="mx-auto max-w-6xl">
                 {/* 1. Header Section */}
@@ -222,7 +222,7 @@ function Cart({ cartItems, purchasedBookIds }: CartProps) {
                                                     </p>
                                                 </div>
                                                 <span className="text-base md:text-lg font-semibold text-foreground tabular-nums shrink-0 select-none">
-                                                    ${formatPrice(ci.book.price_minor_units)}
+                                                    ${formatPrice(ci.book.price)}
                                                 </span>
                                             </div>
 

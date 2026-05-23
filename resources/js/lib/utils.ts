@@ -6,8 +6,8 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 /**
- * Format a price in minor units (cents) to a display string.
+ * Format a price to a display string.
  */
-export function formatPrice(minorUnits: number): string {
-    return (minorUnits / 100).toFixed(2);
+export function formatPrice(price: number): string {
+    return Number(price).toFixed(2);
 }

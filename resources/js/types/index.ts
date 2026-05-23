@@ -12,7 +12,7 @@ export interface Book {
     author: string;
     slug: string;
     description: string | null;
-    price_minor_units: number;
+    price: number;
     cover_image_path: string | null;
     cover_image_url: string | null;
 }
@@ -45,7 +45,7 @@ export interface Order {
     id: string;
     user_id: number;
     stripe_checkout_session_id: string;
-    amount_minor_units: number;
+    total: number;
     status: string;
     created_at: string;
     updated_at: string;
@@ -57,7 +57,7 @@ export interface OrderItem {
     id: string;
     order_id: string;
     book_id: string;
-    price_minor_units: number;
+    price_at_purchase: number;
     book: Book;
 }
 
@@ -69,7 +69,6 @@ export interface FlashMessages {
 
 export interface CartItemData {
     id: number;
-    quantity: number;
     book: Book & {
         category?: string;
         pastel?: PastelTheme;

@@ -43,7 +43,7 @@ class LibraryController extends Controller
             $hasPurchased = $user && $user->hasPurchased($book);
             $isFavorite = in_array($book->id, $favoriteBookIds);
             $isInCart = in_array($book->id, $cartBookIds);
-            $oldPrice = ($crc % 3 === 0) ? $book->price_minor_units * 1.35 : null;
+            $oldPrice = ($crc % 3 === 0) ? $book->price * 1.35 : null;
 
             $downloadUrl = '';
             if ($hasPurchased) {
@@ -61,7 +61,7 @@ class LibraryController extends Controller
                     'author' => $book->author,
                     'slug' => $book->slug,
                     'description' => $book->description,
-                    'price_minor_units' => $book->price_minor_units,
+                    'price' => $book->price,
                     'cover_image_path' => $book->cover_image_path,
                     'cover_image_url' => $book->cover_image_path ? \Storage::disk('public')->url($book->cover_image_path) : null,
                 ],
@@ -72,7 +72,7 @@ class LibraryController extends Controller
                 'hasPurchased' => $hasPurchased,
                 'isFavorite' => $isFavorite,
                 'isInCart' => $isInCart,
-                'oldPrice' => $oldPrice ? (int) $oldPrice : null,
+                'oldPrice' => $oldPrice ? (float) $oldPrice : null,
                 'downloadUrl' => $downloadUrl,
             ];
         }
@@ -86,7 +86,7 @@ class LibraryController extends Controller
                 'author' => $book->author,
                 'slug' => $book->slug,
                 'description' => $book->description,
-                'price_minor_units' => $book->price_minor_units,
+                'price' => $book->price,
                 'cover_image_path' => $book->cover_image_path,
                 'cover_image_url' => $book->cover_image_path ? \Storage::disk('public')->url($book->cover_image_path) : null,
             ];

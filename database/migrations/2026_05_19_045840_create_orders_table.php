@@ -15,10 +15,9 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignUuid('user_id')->constrained()->cascadeOnDelete();
             $table->string('stripe_checkout_session_id')->nullable()->index();
             $table->string('stripe_payment_intent_id')->nullable()->unique();
-            $table->unsignedInteger('amount_minor_units');
             $table->string('status')->default('pending');
             $table->timestamps();
         });

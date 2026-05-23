@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
+use App\Models\OrderItem;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -14,7 +17,7 @@ class CartController extends Controller
     /**
      * Display the shopping cart page.
      */
-    public function __invoke(Request $request): Response
+    public function index(Request $request): Response
     {
         $user = $request->user();
 
@@ -33,14 +36,13 @@ class CartController extends Controller
 
             return [
                 'id' => $cartItem->id,
-                'quantity' => $cartItem->quantity,
                 'book' => [
                     'id' => $book->id,
                     'title' => $book->title,
                     'author' => $book->author,
                     'slug' => $book->slug,
                     'description' => $book->description,
-                    'price_minor_units' => $book->price_minor_units,
+                    'price' => $book->price,
                     'cover_image_path' => $book->cover_image_path,
                     'cover_image_url' => $book->cover_image_path ? Storage::disk('public')->url($book->cover_image_path) : null,
                     'category' => $categoriesList[$crc % count($categoriesList)],
@@ -49,11 +51,46 @@ class CartController extends Controller
             ];
         })->all();
 
-        $purchasedBookIds = $user->purchasedBooks()->pluck('book_id')->toArray();
+        $purchasedBookIds = OrderItem::whereHas('order', function ($query) use ($user) {
+            $query->where('user_id', $user->id)->where('status', 'completed');
+        })->pluck('book_id')->unique()->values()->toArray();
 
         return Inertia::render('cart', [
             'cartItems' => $cartItems,
             'purchasedBookIds' => $purchasedBookIds,
         ]);
+    }
+
+    /**
+     * Add a book to the authenticated user's cart.
+     */
+    public function store(Request $request, Book $book): RedirectResponse
+    {
+        $cart = $request->user()->cart()->firstOrCreate();
+        $cart->items()->firstOrCreate([
+            'book_id' => $book->id,
+        ]);
+
+        return back();
+    }
+
+    /**
+     * Remove a book from the authenticated user's cart.
+     */
+    public function destroy(Request $request, Book $book): RedirectResponse
+    {
+        $request->user()->cart?->items()->where('book_id', $book->id)->delete();
+
+        return back();
+    }
+
+    /**
+     * Clear all items from the authenticated user's cart.
+     */
+    public function clear(Request $request): RedirectResponse
+    {
+        $request->user()->cart?->items()->delete();
+
+        return back();
     }
 }

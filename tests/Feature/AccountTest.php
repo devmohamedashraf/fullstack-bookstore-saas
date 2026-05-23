@@ -117,20 +117,19 @@ test('order history displays user orders with items', function () {
     $user = User::factory()->create();
     $book = Book::factory()->create([
         'title' => 'Purchased SaaS Guide',
-        'price_minor_units' => 2900,
+        'price' => 29.00,
     ]);
 
     $order = Order::create([
         'user_id' => $user->id,
         'stripe_checkout_session_id' => 'cs_test_order_history',
-        'amount_minor_units' => 2900,
         'status' => 'completed',
     ]);
 
     OrderItem::create([
         'order_id' => $order->id,
         'book_id' => $book->id,
-        'price_minor_units' => 2900,
+        'price_at_purchase' => 29.00,
     ]);
 
     $response = $this->actingAs($user)->get('/account/orders');
@@ -140,7 +139,7 @@ test('order history displays user orders with items', function () {
         ->component('account/orders')
         ->has('orders', 1)
         ->where('orders.0.status', 'completed')
-        ->where('orders.0.amount_minor_units', 2900)
+        ->where('orders.0.total', 29)
         ->where('orders.0.items.0.book.title', 'Purchased SaaS Guide')
     );
 });
@@ -150,7 +149,6 @@ test('guest cannot access order detail page', function () {
     $order = Order::create([
         'user_id' => $user->id,
         'stripe_checkout_session_id' => 'cs_test_guest',
-        'amount_minor_units' => 2900,
         'status' => 'completed',
     ]);
 
@@ -166,7 +164,6 @@ test('authenticated user cannot view another user\'s order details', function ()
     $order = Order::create([
         'user_id' => $user2->id,
         'stripe_checkout_session_id' => 'cs_test_unauthorized',
-        'amount_minor_units' => 2900,
         'status' => 'completed',
     ]);
 
@@ -179,21 +176,20 @@ test('authenticated user can view their own order details with valid download li
     $user = User::factory()->create();
     $book = Book::factory()->create([
         'title' => 'Secure PDF Book',
-        'price_minor_units' => 4900,
+        'price' => 49.00,
         'private_file_path' => 'books/private/sample.pdf',
     ]);
 
     $order = Order::create([
         'user_id' => $user->id,
         'stripe_checkout_session_id' => 'cs_test_success',
-        'amount_minor_units' => 4900,
         'status' => 'completed',
     ]);
 
     OrderItem::create([
         'order_id' => $order->id,
         'book_id' => $book->id,
-        'price_minor_units' => 4900,
+        'price_at_purchase' => 49.00,
     ]);
 
     $response = $this->actingAs($user)->get("/account/orders/{$order->id}");
@@ -217,21 +213,20 @@ test('downloading non-pdf book is rejected with forbidden status', function () {
     $user = User::factory()->create();
     $book = Book::factory()->create([
         'title' => 'Non PDF Book',
-        'price_minor_units' => 1900,
+        'price' => 19.00,
         'private_file_path' => 'books/private/sample.txt',
     ]);
 
     $order = Order::create([
         'user_id' => $user->id,
         'stripe_checkout_session_id' => 'cs_test_non_pdf',
-        'amount_minor_units' => 1900,
         'status' => 'completed',
     ]);
 
     OrderItem::create([
         'order_id' => $order->id,
         'book_id' => $book->id,
-        'price_minor_units' => 1900,
+        'price_at_purchase' => 19.00,
     ]);
 
     $url = URL::temporarySignedRoute(

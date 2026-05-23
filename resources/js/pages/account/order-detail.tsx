@@ -14,6 +14,7 @@ import {
 import type { SharedProps, Order } from "@/types";
 import { usePage } from "@inertiajs/react";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 interface OrderDetailProps {
     order: Order;
@@ -185,7 +186,7 @@ export default function OrderDetail({ order, downloadUrls }: OrderDetailProps) {
                                 <div>
                                     <span className="block text-[10px] text-muted-foreground/60 uppercase tracking-widest font-semibold">Total Amount</span>
                                     <span className="font-bold text-foreground mt-1 block text-lg tabular-nums">
-                                        ${(order.amount_minor_units / 100).toFixed(2)}
+                                        ${(order.total).toFixed(2)}
                                     </span>
                                 </div>
                                 <div>
@@ -197,6 +198,15 @@ export default function OrderDetail({ order, downloadUrls }: OrderDetailProps) {
                                     <span className="font-semibold text-foreground mt-1 block">{order.items.length} {order.items.length === 1 ? 'Book' : 'Books'}</span>
                                 </div>
                             </div>
+
+                            {!isCompleted && (
+                                <Alert variant="default" className="border-amber-500/30 bg-amber-500/5">
+                                    <AlertTitle className="text-amber-800 text-xs font-semibold">Payment Required</AlertTitle>
+                                    <AlertDescription className="text-amber-700/80 text-xs">
+                                        Your order is still pending. PDF downloads will be available once your payment is confirmed.
+                                    </AlertDescription>
+                                </Alert>
+                            )}
 
                             {/* Book Items List */}
                             <div className="mt-8">
@@ -248,7 +258,7 @@ export default function OrderDetail({ order, downloadUrls }: OrderDetailProps) {
                                                 {/* Right Actions & Price */}
                                                 <div className="flex items-center gap-6 shrink-0">
                                                     <span className="text-sm font-semibold text-foreground tabular-nums">
-                                                        ${(item.price_minor_units / 100).toFixed(2)}
+                                                        ${(item.price_at_purchase).toFixed(2)}
                                                     </span>
 
                                                     {isCompleted && downloadUrl ? (

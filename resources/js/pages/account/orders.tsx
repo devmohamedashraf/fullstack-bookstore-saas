@@ -65,16 +65,16 @@ function formatDate(dateString: string): string {
     });
 }
 
-function statusColor(status: string): string {
+function statusTextColor(status: string): string {
     switch (status) {
         case "completed":
-            return "bg-emerald-500/10 text-emerald-700 border-emerald-500/20";
+            return "text-emerald-700";
         case "pending":
-            return "bg-amber-500/10 text-amber-700 border-amber-500/20";
+            return "text-amber-700";
         case "failed":
-            return "bg-red-500/10 text-red-700 border-red-500/20";
+            return "text-red-700";
         default:
-            return "bg-muted text-muted-foreground border-border/50";
+            return "text-muted-foreground";
     }
 }
 
@@ -162,13 +162,13 @@ export default function Orders({ orders }: OrdersProps) {
                                     </Link>
                                 </div>
                             ) : (
-                                <div className="space-y-10">
+                                <div className="space-y-6">
                                     {orders.map((order) => (
-                                        <div key={order.id} className="py-6 border-b border-border/30 last:border-b-0 space-y-4">
-                                            {/* Order Header: Clean columns, clear typographic hierarchy */}
+                                        <div key={order.id} className="py-4 border-b border-border/30 last:border-b-0 space-y-4">
+                                            {/* Order Header */}
                                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                                 <div>
-                                                    <div className="flex items-center gap-3">
+                                                    <div className="flex items-center gap-2">
                                                         <Link
                                                             href={`/account/orders/${order.id}`}
                                                             className="font-mono text-sm font-bold text-foreground hover:text-primary transition-colors hover:underline"
@@ -176,14 +176,14 @@ export default function Orders({ orders }: OrdersProps) {
                                                             Order #{order.id.slice(0, 8)}
                                                         </Link>
                                                         <span className={cn(
-                                                            "inline-flex items-center px-2 py-0.5 text-[10px] font-semibold rounded-full border capitalize",
-                                                            statusColor(order.status)
+                                                            "text-[10px] font-semibold capitalize",
+                                                            statusTextColor(order.status)
                                                         )}>
-                                                            {order.status}
+                                                            &mdash; {order.status}
                                                         </span>
                                                     </div>
                                                     <p className="text-xs text-muted-foreground mt-1">
-                                                        Placed on {formatDate(order.created_at ?? "")} •{" "}
+                                                        Placed on {formatDate(order.created_at ?? "")} &middot;{" "}
                                                         <Link
                                                             href={`/account/orders/${order.id}`}
                                                             className="font-semibold text-primary hover:text-primary-hover hover:underline transition-colors cursor-pointer"
@@ -193,13 +193,11 @@ export default function Orders({ orders }: OrdersProps) {
                                                     </p>
                                                 </div>
 
-                                                <div className="flex items-center gap-4 sm:gap-6">
-                                                    <div className="sm:text-right">
-                                                        <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-bold">Total Paid</p>
-                                                        <p className="text-base font-extrabold text-foreground tabular-nums mt-0.5">
-                                                            ${(order.amount_minor_units / 100).toFixed(2)}
-                                                        </p>
-                                                    </div>
+                                                <div className="sm:text-right">
+                                                    <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-bold">Total Paid</p>
+                                                    <p className="text-base font-extrabold text-foreground tabular-nums mt-0.5">
+                                                        ${(order.total).toFixed(2)}
+                                                    </p>
                                                 </div>
                                             </div>
 
@@ -243,7 +241,7 @@ export default function Orders({ orders }: OrdersProps) {
                                                         {/* Price only */}
                                                         <div className="shrink-0 text-right">
                                                             <span className="text-xs font-semibold text-foreground/80 tabular-nums">
-                                                                ${(item.price_minor_units / 100).toFixed(2)}
+                                                                ${(item.price_at_purchase).toFixed(2)}
                                                             </span>
                                                         </div>
                                                     </div>

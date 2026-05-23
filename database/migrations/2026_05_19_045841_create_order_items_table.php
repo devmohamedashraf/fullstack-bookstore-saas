@@ -14,10 +14,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('order_items', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
             $table->foreignUuid('order_id')->constrained()->cascadeOnDelete();
             $table->foreignUuid('book_id')->constrained()->cascadeOnDelete();
-            $table->unsignedInteger('price_minor_units');
+            $table->decimal('price_at_purchase', 8, 2);
             $table->timestamps();
         });
     }

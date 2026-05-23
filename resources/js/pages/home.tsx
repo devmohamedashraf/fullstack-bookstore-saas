@@ -58,7 +58,7 @@ function Home({ books, processedBooks, categories }: HomeProps) {
 
     return (
         <>
-            <Head title="Paperback - Premium Developer Publications" />
+            <Head title="Scribe - Premium Developer Publications" />
 
             {/* 1. Hero Section */}
             <section className="py-12 md:py-16">
@@ -168,7 +168,7 @@ function Home({ books, processedBooks, categories }: HomeProps) {
                                     <span className="text-xs font-semibold text-muted-foreground/80">Digital Edition</span>
                                     <div className="flex items-baseline gap-2.5">
                                         <span className="text-3xl font-extrabold tracking-tight text-foreground font-sans">
-                                            ${formatPrice(featuredBook.model.price_minor_units)}
+                                            ${formatPrice(featuredBook.model.price)}
                                         </span>
                                         {featuredBook.oldPrice && (
                                             <>
@@ -176,7 +176,7 @@ function Home({ books, processedBooks, categories }: HomeProps) {
                                                     ${formatPrice(featuredBook.oldPrice)}
                                                 </span>
                                                 <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary font-sans">
-                                                    Save {Math.round(((featuredBook.oldPrice - featuredBook.model.price_minor_units) / featuredBook.oldPrice) * 100)}%
+                                                    Save {Math.round(((featuredBook.oldPrice - featuredBook.model.price) / featuredBook.oldPrice) * 100)}%
                                                 </span>
                                             </>
                                         )}

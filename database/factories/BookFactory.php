@@ -34,7 +34,7 @@ class BookFactory extends Factory
             'slug' => Str::slug($title),
             'author' => $this->faker->name(),
             'description' => $this->faker->paragraphs(3, true),
-            'price_minor_units' => $this->faker->randomElement([999, 1499, 1999, 2499, 2999, 3999, 4999]),
+            'price' => $this->faker->randomElement([9.99, 14.99, 19.99, 24.99, 29.99, 39.99, 49.99]),
             'cover_image_path' => null,
             'private_file_path' => 'books/private/sample.pdf',
         ];

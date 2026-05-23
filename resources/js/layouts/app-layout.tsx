@@ -5,6 +5,7 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import FlashMessages from "@/components/flash-messages";
 import SearchDialog from "@/components/search-dialog";
+import { Toaster } from "@/components/ui/sonner";
 import { Agentation } from "agentation";
 
 /* ─── Layout Component ─── */
@@ -55,6 +56,7 @@ export default function AppLayout({ children, allBooks: passedBooks }: AppLayout
             </main>
 
             <Footer />
+            <Toaster />
             <Agentation />
         </div>
     );

@@ -6,7 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Order;
-use App\Models\OrderItem;
+use App\Services\OrderFulfillmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -19,7 +19,7 @@ class CheckoutController extends Controller
     /**
      * Start a Stripe Checkout Session for a book purchase.
      */
-    public function __invoke(Request $request, Book $book): RedirectResponse
+    public function __invoke(Request $request, Book $book): \Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
 
@@ -41,9 +41,11 @@ class CheckoutController extends Controller
                         'currency' => 'usd',
                         'product_data' => [
                             'name' => $book->title,
-                            'description' => $book->description ?? 'Premium Digital Ebook download',
+                            'images' => $book->cover_image_path
+                                ? [url(\Storage::disk('public')->url($book->cover_image_path))]
+                                : [],
                         ],
-                        'unit_amount' => $book->price_minor_units,
+                        'unit_amount' => (int) round($book->price * 100),
                     ],
                     'quantity' => 1,
                 ],
@@ -56,22 +58,8 @@ class CheckoutController extends Controller
                 ],
             ]);
 
-            // 4. Create database records for the pending order
-            $order = Order::create([
-                'user_id' => $user->id,
-                'stripe_checkout_session_id' => $checkout->id,
-                'amount_minor_units' => $book->price_minor_units,
-                'status' => 'pending',
-            ]);
-
-            OrderItem::create([
-                'order_id' => $order->id,
-                'book_id' => $book->id,
-                'price_minor_units' => $book->price_minor_units,
-            ]);
-
-            // 5. Redirect the customer to Stripe's payment interface via Cashier
-            return redirect()->away($checkout->url);
+            // 4. Redirect the customer to Stripe's payment interface via Cashier (Inertia friendly)
+            return Inertia::location($checkout->url);
 
         } catch (\Exception $e) {
             Log::error('Stripe integration exception', [
@@ -97,7 +85,28 @@ class CheckoutController extends Controller
         // Fetch order by session ID
         $order = Order::where('stripe_checkout_session_id', $sessionId)
             ->with(['items.book', 'user'])
-            ->firstOrFail();
+            ->first();
+
+        // Synchronous redirection fulfillment fallback (race condition prevention)
+        if (! $order) {
+            try {
+                $stripeSession = $request->user()->stripe()->checkout->sessions->retrieve($sessionId);
+                if ($stripeSession && in_array($stripeSession->payment_status, ['paid', 'no_payment_required'])) {
+                    $fulfillmentService = resolve(OrderFulfillmentService::class);
+                    $order = $fulfillmentService->fulfillSession($stripeSession);
+                    $order->load(['items.book', 'user']);
+                } else {
+                    return redirect()->route('home')->with('error', 'Payment could not be verified.');
+                }
+            } catch (\Exception $e) {
+                Log::error('Synchronous order fulfillment failed on success page', [
+                    'session_id' => $sessionId,
+                    'error' => $e->getMessage(),
+                ]);
+
+                return redirect()->route('home')->with('error', 'A critical error occurred while processing your order.');
+            }
+        }
 
         // Check if the order was already completed or if webhook completed it
         $isUnlocked = false;
@@ -121,7 +130,7 @@ class CheckoutController extends Controller
             'author' => $b->author,
             'slug' => $b->slug,
             'description' => $b->description,
-            'price_minor_units' => $b->price_minor_units,
+            'price' => $b->price,
             'cover_image_path' => $b->cover_image_path,
             'cover_image_url' => $b->cover_image_path ? \Storage::disk('public')->url($b->cover_image_path) : null,
         ])->all();
@@ -131,20 +140,20 @@ class CheckoutController extends Controller
                 'id' => $order->id,
                 'user_id' => $order->user_id,
                 'stripe_checkout_session_id' => $order->stripe_checkout_session_id,
-                'amount_minor_units' => $order->amount_minor_units,
+                'total' => $order->total,
                 'status' => $order->status,
                 'items' => $order->items->map(fn ($item) => [
                     'id' => $item->id,
                     'order_id' => $item->order_id,
                     'book_id' => $item->book_id,
-                    'price_minor_units' => $item->price_minor_units,
+                    'price_at_purchase' => $item->price_at_purchase,
                     'book' => [
                         'id' => $item->book->id,
                         'title' => $item->book->title,
                         'author' => $item->book->author,
                         'slug' => $item->book->slug,
                         'description' => $item->book->description,
-                        'price_minor_units' => $item->book->price_minor_units,
+                        'price' => $item->book->price,
                         'cover_image_path' => $item->book->cover_image_path,
                         'cover_image_url' => $item->book->cover_image_path ? \Storage::disk('public')->url($item->book->cover_image_path) : null,
                     ],
@@ -156,7 +165,7 @@ class CheckoutController extends Controller
                 'author' => $book->author,
                 'slug' => $book->slug,
                 'description' => $book->description,
-                'price_minor_units' => $book->price_minor_units,
+                'price' => $book->price,
                 'cover_image_path' => $book->cover_image_path,
                 'cover_image_url' => $book->cover_image_path ? \Storage::disk('public')->url($book->cover_image_path) : null,
             ] : null,

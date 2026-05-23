@@ -86,7 +86,7 @@ export default function BookCard({ bookData }: BookCardProps) {
                                 icon={FavouriteIcon}
                                 size={14}
                                 strokeWidth={2}
-                                className={cn("transition-colors", isFavorite ? "fill-rose-500 stroke-rose-500 text-rose-500" : "")}
+                                className={cn("transition-colors", isFavorite ? "text-rose-500 [&_path]:fill-rose-500" : "")}
                             />
                         )}
                     </Button>
@@ -113,7 +113,7 @@ export default function BookCard({ bookData }: BookCardProps) {
             <div className="mt-3 pt-3 border-t border-border/40 flex items-center justify-between gap-2">
                 <div className="flex flex-col">
                     <span className="text-sm font-semibold text-foreground">
-                        ${formatPrice(book.price_minor_units)}
+                        ${formatPrice(book.price)}
                     </span>
                     {oldPrice && (
                         <span className="text-[10px] text-muted-foreground line-through">
@@ -127,10 +127,11 @@ export default function BookCard({ bookData }: BookCardProps) {
                         <Button
                             variant="outline"
                             size="sm"
-                            render={<a href={downloadUrl} />}
+                            disabled
+                            className="cursor-default"
                         >
                             <HugeiconsIcon icon={Download01Icon} size={12} strokeWidth={2} />
-                            Get
+                            Owned
                         </Button>
                     ) : isInCart ? (
                         <Button

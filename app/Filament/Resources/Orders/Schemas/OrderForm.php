@@ -22,14 +22,12 @@ class OrderForm
                     ->preload()
                     ->required(),
 
-                TextInput::make('amount_minor_units')
+                TextInput::make('total')
                     ->label('Total Amount')
-                    ->required()
-                    ->numeric()
+                    ->disabled()
+                    ->dehydrated(false)
                     ->prefix('$')
-                    ->dehydrateStateUsing(fn ($state) => $state !== null ? (int) (round((float) $state * 100)) : null)
-                    ->formatStateUsing(fn ($state) => $state !== null ? number_format($state / 100, 2, '.', '') : null)
-                    ->placeholder('9.99'),
+                    ->placeholder('0.00'),
 
                 Select::make('status')
                     ->options([
@@ -64,13 +62,11 @@ class OrderForm
                             ->searchable()
                             ->preload(),
 
-                        TextInput::make('price_minor_units')
+                        TextInput::make('price_at_purchase')
                             ->label('Price')
                             ->required()
                             ->numeric()
                             ->prefix('$')
-                            ->dehydrateStateUsing(fn ($state) => $state !== null ? (int) (round((float) $state * 100)) : null)
-                            ->formatStateUsing(fn ($state) => $state !== null ? number_format($state / 100, 2, '.', '') : null)
                             ->placeholder('9.99'),
                     ])
                     ->columns(2)

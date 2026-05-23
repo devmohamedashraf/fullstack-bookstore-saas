@@ -66,7 +66,7 @@ interface SearchDialogProps {
     allBooks: Book[]
 }
 
-const RECENT_SEARCHES_KEY = "paperback_recent_searches"
+const RECENT_SEARCHES_KEY = "scribe_recent_searches"
 const MAX_RECENT = 3
 
 function getRecentSearches(): string[] {
@@ -268,7 +268,7 @@ export default function SearchDialog({ open, onOpenChange, allBooks }: SearchDia
                                     {/* Introduction & Search Description */}
                                     <div className="px-2">
                                         <h3 className="text-sm font-semibold text-foreground">
-                                            Search Paperback Catalog
+                                            Search Scribe Catalog
                                         </h3>
                                         <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
                                             Find handpicked systems design guidebooks, architectural deep-dives, and production-grade developer manuals.
@@ -379,7 +379,7 @@ export default function SearchDialog({ open, onOpenChange, allBooks }: SearchDia
                                             </div>
                                             <div className="flex items-center gap-3 shrink-0 select-none">
                                                 <span className="text-xs font-semibold text-foreground/85 tabular-nums transition-colors duration-200 group-hover:text-foreground">
-                                                    ${(book.price_minor_units / 100).toFixed(2)}
+                                                    ${(book.price).toFixed(2)}
                                                 </span>
                                             </div>
                                         </Link>

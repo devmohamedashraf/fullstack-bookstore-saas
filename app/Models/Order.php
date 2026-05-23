@@ -26,6 +26,25 @@ class Order extends Model
     protected $guarded = [];
 
     /**
+     * The accessors to append to the model's array form.
+     *
+     * @var array<int, string>
+     */
+    protected $appends = ['total'];
+
+    /**
+     * Get the dynamic total of the order on the fly.
+     */
+    public function getTotalAttribute(): float
+    {
+        if ($this->relationLoaded('items')) {
+            return (float) $this->items->sum('price_at_purchase');
+        }
+
+        return (float) $this->items()->sum('price_at_purchase');
+    }
+
+    /**
      * Get the customer that placed the order.
      */
     public function user(): BelongsTo

@@ -50,7 +50,7 @@ class BookController extends Controller
             'author' => $b->author,
             'slug' => $b->slug,
             'description' => $b->description,
-            'price_minor_units' => $b->price_minor_units,
+            'price' => $b->price,
             'cover_image_path' => $b->cover_image_path,
             'cover_image_url' => $b->cover_image_path ? \Storage::disk('public')->url($b->cover_image_path) : null,
         ])->all();
@@ -64,7 +64,7 @@ class BookController extends Controller
                 'author' => $book->author,
                 'slug' => $book->slug,
                 'description' => $book->description,
-                'price_minor_units' => $book->price_minor_units,
+                'price' => $book->price,
                 'cover_image_path' => $book->cover_image_path,
                 'cover_image_url' => $book->cover_image_path ? \Storage::disk('public')->url($book->cover_image_path) : null,
             ],
@@ -97,7 +97,7 @@ class BookController extends Controller
         $pastel = $pastels[$crc % count($pastels)];
         $rating = 4.2 + ($crc % 8) / 10;
         $reviews = 150 + ($crc % 1200);
-        $oldPrice = ($crc % 3 === 0) ? $book->price_minor_units * 1.35 : null;
+        $oldPrice = ($crc % 3 === 0) ? $book->price * 1.35 : null;
 
         $hasPurchased = false;
         $downloadUrl = '';
@@ -123,7 +123,7 @@ class BookController extends Controller
 
         // Product specifications
         $pages = 180 + ($crc % 450);
-        $publisher = ['Scribe Publishing', 'Paperback Classics', 'DevManuals Press', 'SystemDesign Ltd', 'Codex Publications'][$crc % 5];
+        $publisher = ['Scribe Publishing', 'Scribe Classics', 'DevManuals Press', 'SystemDesign Ltd', 'Codex Publications'][$crc % 5];
         $isbn = '978-3-16-'.str_pad((string) ($crc % 1000000), 6, '0', STR_PAD_LEFT);
 
         return [
@@ -133,7 +133,7 @@ class BookController extends Controller
                 'author' => $book->author,
                 'slug' => $book->slug,
                 'description' => $book->description,
-                'price_minor_units' => $book->price_minor_units,
+                'price' => $book->price,
                 'cover_image_path' => $book->cover_image_path,
                 'cover_image_url' => $book->cover_image_path ? \Storage::disk('public')->url($book->cover_image_path) : null,
             ],
@@ -141,7 +141,7 @@ class BookController extends Controller
             'pastel' => $pastel,
             'rating' => $rating,
             'reviews' => $reviews,
-            'oldPrice' => $oldPrice ? (int) $oldPrice : null,
+            'oldPrice' => $oldPrice ? (float) $oldPrice : null,
             'hasPurchased' => $hasPurchased,
             'downloadUrl' => $downloadUrl,
             'isFavorite' => $isFavorite,

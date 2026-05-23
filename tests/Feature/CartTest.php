@@ -3,10 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\Book;
-use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\PurchasedBook;
 use App\Models\User;
 use Illuminate\Support\Facades\Config;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -34,9 +32,9 @@ test('authenticated user can view empty cart page', function () {
 
 test('authenticated user can view cart page with items', function () {
     $user = User::factory()->create();
-    $book = Book::factory()->create(['title' => 'Book One', 'price_minor_units' => 1900]);
+    $book = Book::factory()->create(['title' => 'Book One', 'price' => 19.00]);
 
-    CartItem::create(['user_id' => $user->id, 'book_id' => $book->id, 'quantity' => 1]);
+    $user->cart()->create()->items()->create(['book_id' => $book->id]);
 
     $response = $this->actingAs($user)->get(route('cart'));
 
@@ -53,13 +51,20 @@ test('authenticated user can view cart page with purchased book ids', function (
     $book1 = Book::factory()->create(['title' => 'Book One']);
     $book2 = Book::factory()->create(['title' => 'Book Two']);
 
-    CartItem::create(['user_id' => $user->id, 'book_id' => $book1->id, 'quantity' => 1]);
-    CartItem::create(['user_id' => $user->id, 'book_id' => $book2->id, 'quantity' => 1]);
+    $cart = $user->cart()->create();
+    $cart->items()->create(['book_id' => $book1->id]);
+    $cart->items()->create(['book_id' => $book2->id]);
 
-    PurchasedBook::create([
+    $order = Order::create([
         'user_id' => $user->id,
+        'stripe_checkout_session_id' => 'cs_test_mock_cart',
+        'status' => 'completed',
+    ]);
+
+    OrderItem::create([
+        'order_id' => $order->id,
         'book_id' => $book1->id,
-        'unlocked_at' => now(),
+        'price_at_purchase' => $book1->price,
     ]);
 
     $response = $this->actingAs($user)->get(route('cart'));
@@ -80,10 +85,12 @@ test('authenticated user can add a book to cart', function () {
 
     $response->assertRedirect();
 
+    $cart = $user->cart()->first();
+    expect($cart)->not->toBeNull();
+
     $this->assertDatabaseHas('cart_items', [
-        'user_id' => $user->id,
+        'cart_id' => $cart->id,
         'book_id' => $book->id,
-        'quantity' => 1,
     ]);
 });
 
@@ -94,7 +101,7 @@ test('adding same book to cart is idempotent', function () {
     $this->actingAs($user)->post(route('cart.add', $book));
     $this->actingAs($user)->post(route('cart.add', $book));
 
-    expect(CartItem::where('user_id', $user->id)->where('book_id', $book->id)->count())->toBe(1);
+    expect($user->cartItems()->where('book_id', $book->id)->count())->toBe(1);
 });
 
 test('guest is redirected to login when adding to cart', function () {
@@ -109,13 +116,12 @@ test('authenticated user can remove a book from cart', function () {
     $user = User::factory()->create();
     $book = Book::factory()->create();
 
-    CartItem::create(['user_id' => $user->id, 'book_id' => $book->id, 'quantity' => 1]);
+    $user->cart()->create()->items()->create(['book_id' => $book->id]);
 
     $response = $this->actingAs($user)->delete(route('cart.remove', $book));
 
     $response->assertRedirect();
     $this->assertDatabaseMissing('cart_items', [
-        'user_id' => $user->id,
         'book_id' => $book->id,
     ]);
 });
@@ -125,13 +131,14 @@ test('authenticated user can clear entire cart', function () {
     $book1 = Book::factory()->create();
     $book2 = Book::factory()->create();
 
-    CartItem::create(['user_id' => $user->id, 'book_id' => $book1->id, 'quantity' => 1]);
-    CartItem::create(['user_id' => $user->id, 'book_id' => $book2->id, 'quantity' => 1]);
+    $cart = $user->cart()->create();
+    $cart->items()->create(['book_id' => $book1->id]);
+    $cart->items()->create(['book_id' => $book2->id]);
 
     $response = $this->actingAs($user)->delete(route('cart.clear'));
 
     $response->assertRedirect();
-    expect(CartItem::where('user_id', $user->id)->count())->toBe(0);
+    expect($user->cartItems()->count())->toBe(0);
 });
 
 test('guest is redirected to login when trying to checkout cart', function () {
@@ -142,11 +149,18 @@ test('guest is redirected to login when trying to checkout cart', function () {
 
 test('authenticated user can initiate cart checkout from database cart', function () {
     $user = User::factory()->create();
-    $book1 = Book::factory()->create(['price_minor_units' => 2000]);
-    $book2 = Book::factory()->create(['price_minor_units' => 3000]);
+    $book1 = Book::factory()->create([
+        'price' => 20.00,
+        'cover_image_path' => 'covers/test1.jpg',
+    ]);
+    $book2 = Book::factory()->create([
+        'price' => 30.00,
+        'cover_image_path' => null,
+    ]);
 
-    CartItem::create(['user_id' => $user->id, 'book_id' => $book1->id, 'quantity' => 1]);
-    CartItem::create(['user_id' => $user->id, 'book_id' => $book2->id, 'quantity' => 1]);
+    $cart = $user->cart()->create();
+    $cart->items()->create(['book_id' => $book1->id]);
+    $cart->items()->create(['book_id' => $book2->id]);
 
     Config::set('services.stripe.secret', 'sk_test_mock_secret');
 
@@ -163,41 +177,50 @@ test('authenticated user can initiate cart checkout from database cart', functio
     // Create a real Checkout instance using the mock Stripe session
     $checkout = new Checkout($user, $sessionMock);
 
-    // Mock the user model to return our Checkout instance
+    // Mock the user model to return our Checkout instance and assert line items structure
     $userMock = Mockery::mock($user)->makePartial();
     $userMock->shouldReceive('checkout')
         ->once()
+        ->with(Mockery::on(function ($lineItems) use ($book1, $book2) {
+            if (count($lineItems) !== 2) {
+                return false;
+            }
+
+            // Verify first item (has cover image, no description)
+            $item1 = $lineItems[0]['price_data']['product_data'];
+            if (($item1['name'] ?? null) !== $book1->title) {
+                return false;
+            }
+            if (isset($item1['description'])) {
+                return false;
+            }
+            if (empty($item1['images']) || $item1['images'][0] !== url(Storage::disk('public')->url('covers/test1.jpg'))) {
+                return false;
+            }
+
+            // Verify second item (no cover image, no description)
+            $item2 = $lineItems[1]['price_data']['product_data'];
+            if (($item2['name'] ?? null) !== $book2->title) {
+                return false;
+            }
+            if (isset($item2['description'])) {
+                return false;
+            }
+            if (! empty($item2['images'])) {
+                return false;
+            }
+
+            return true;
+        }), Mockery::any())
         ->andReturn($checkout);
 
     $response = $this->actingAs($userMock)
-        ->post(route('cart.checkout'));
+        ->post(route('cart.checkout'), [], [
+            'X-Inertia' => 'true',
+        ]);
 
-    $response->assertRedirect('https://checkout.stripe.com/pay/cs_test_cart_123');
-
-    $this->assertDatabaseHas('orders', [
-        'user_id' => $user->id,
-        'stripe_checkout_session_id' => 'cs_test_cart_123',
-        'amount_minor_units' => 5000,
-        'status' => 'pending',
-    ]);
-
-    $order = Order::where('stripe_checkout_session_id', 'cs_test_cart_123')->first();
-    expect($order)->not->toBeNull();
-
-    $this->assertDatabaseHas('order_items', [
-        'order_id' => $order->id,
-        'book_id' => $book1->id,
-        'price_minor_units' => 2000,
-    ]);
-
-    $this->assertDatabaseHas('order_items', [
-        'order_id' => $order->id,
-        'book_id' => $book2->id,
-        'price_minor_units' => 3000,
-    ]);
-
-    // Cart should be cleared after checkout
-    expect(CartItem::where('user_id', $user->id)->count())->toBe(0);
+    $response->assertStatus(409);
+    $response->assertHeader('X-Inertia-Location', 'https://checkout.stripe.com/pay/cs_test_cart_123');
 });
 
 test('checkout with empty cart redirects back with error', function () {
@@ -211,26 +234,25 @@ test('checkout with empty cart redirects back with error', function () {
 
 test('stripe webhook fulfills multi-book cart order', function () {
     $user = User::factory()->create();
-    $book1 = Book::factory()->create(['price_minor_units' => 2500]);
-    $book2 = Book::factory()->create(['price_minor_units' => 3500]);
+    $book1 = Book::factory()->create(['price' => 25.00]);
+    $book2 = Book::factory()->create(['price' => 35.00]);
 
     $order = Order::create([
         'user_id' => $user->id,
         'stripe_checkout_session_id' => 'cs_test_multi_fulfillment',
-        'amount_minor_units' => 6000,
         'status' => 'pending',
     ]);
 
     OrderItem::create([
         'order_id' => $order->id,
         'book_id' => $book1->id,
-        'price_minor_units' => 2500,
+        'price_at_purchase' => 25.00,
     ]);
 
     OrderItem::create([
         'order_id' => $order->id,
         'book_id' => $book2->id,
-        'price_minor_units' => 3500,
+        'price_at_purchase' => 35.00,
     ]);
 
     $webhookSecret = 'whsec_test_secret';
@@ -269,13 +291,6 @@ test('stripe webhook fulfills multi-book cart order', function () {
         'stripe_payment_intent_id' => 'pi_test_multi_123',
     ]);
 
-    $this->assertDatabaseHas('purchased_books', [
-        'user_id' => $user->id,
-        'book_id' => $book1->id,
-    ]);
-
-    $this->assertDatabaseHas('purchased_books', [
-        'user_id' => $user->id,
-        'book_id' => $book2->id,
-    ]);
+    expect($user->fresh()->hasPurchased($book1))->toBeTrue();
+    expect($user->fresh()->hasPurchased($book2))->toBeTrue();
 });

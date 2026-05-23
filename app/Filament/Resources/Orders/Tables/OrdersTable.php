@@ -22,10 +22,9 @@ class OrdersTable
                     ->sortable()
                     ->weight('bold'),
 
-                TextColumn::make('amount_minor_units')
+                TextColumn::make('total')
                     ->label('Total Paid')
-                    ->money('USD', divideBy: 100)
-                    ->sortable(),
+                    ->money('USD'),
 
                 TextColumn::make('status')
                     ->badge()

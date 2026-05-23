@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Widgets;
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use Filament\Widgets\StatsOverviewWidget as BaseStatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -16,15 +17,14 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
 
     protected function getStats(): array
     {
-        $completedOrdersQuery = Order::query()->where('status', 'completed');
-
-        $totalSalesCents = (int) $completedOrdersQuery->sum('amount_minor_units');
-        $totalSales = $totalSalesCents / 100;
+        $totalSales = (float) OrderItem::whereHas('order', function ($query) {
+            $query->where('status', 'completed');
+        })->sum('price_at_purchase');
 
         $totalOrders = Order::query()->count();
 
-        $averageOrderCents = $completedOrdersQuery->avg('amount_minor_units') ?? 0;
-        $averageOrderValue = (float) $averageOrderCents / 100;
+        $completedOrdersCount = Order::query()->where('status', 'completed')->count();
+        $averageOrderValue = $completedOrdersCount > 0 ? ($totalSales / $completedOrdersCount) : 0.00;
 
         return [
             Stat::make('Total Revenue', '$'.number_format($totalSales, 2))

@@ -41,7 +41,7 @@ export default function BookCover({
                             <span
                                 className={cn("text-[7px] font-bold tracking-widest", pastel.text)}
                             >
-                                Paperback
+                                Scribe
                             </span>
                         )}
                         <span className={cn(pastel.text)}>
@@ -80,10 +80,10 @@ export default function BookCover({
 
             {showOwned && (
                 <div className={cn(
-                    "absolute bg-emerald-600 text-white font-bold tracking-widest rounded-full shadow-sm",
-                    isSmall ? "top-1 left-1 text-[6px] px-1.5 py-0.5" : "top-2 left-2 text-[8px] px-2 py-0.5"
+                    "absolute backdrop-blur-sm bg-emerald-500/90 text-white font-semibold tracking-wide rounded-full ring-1 ring-white/20",
+                    isSmall ? "top-1.5 left-1.5 text-[7px] px-1.5 py-1" : "top-2.5 left-2.5 text-[9px] px-2.5 py-1"
                 )}>
-                    Purchased
+                    Owned
                 </div>
             )}
         </div>

@@ -4,7 +4,9 @@ namespace App\Providers\Filament;
 
 use App\Filament\Widgets\CustomerChartWidget;
 use App\Filament\Widgets\OrderChartWidget;
+use App\Filament\Widgets\RecentOrdersWidget;
 use App\Filament\Widgets\StatsOverviewWidget;
+use App\Filament\Widgets\TopSellingBooksWidget;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,13 +30,14 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
-            ->brandName('Paperback Admin')
+            ->brandName('Scribe Admin')
             ->brandLogo(asset('logo.svg'))
             ->favicon(asset('logo.svg'))
             ->colors([
-                'primary' => Color::Indigo,
+                'primary' => Color::hex('#B36B3E'),  // oklch(0.55 0.13 35) - exact site primary color
+
             ])
+            ->font('Plus Jakarta Sans')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
@@ -45,6 +48,8 @@ class AdminPanelProvider extends PanelProvider
                 StatsOverviewWidget::class,
                 OrderChartWidget::class,
                 CustomerChartWidget::class,
+                RecentOrdersWidget::class,
+                TopSellingBooksWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,

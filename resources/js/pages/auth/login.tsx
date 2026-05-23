@@ -23,7 +23,7 @@ function Login() {
 
     return (
         <>
-            <Head title="Sign In - Paperback" />
+            <Head title="Sign In - Scribe" />
 
             <div className="min-h-screen flex">
                 {/* Left: Brand Panel */}
@@ -45,7 +45,7 @@ function Login() {
                     <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16 w-full">
                         {/* Logo */}
                         <Link href="/" className="inline-flex items-center gap-2.5 w-fit">
-                            <img src="/logo.svg" alt="Paperback" className="h-6 w-auto brightness-0 invert" />
+                            <img src="/logo.svg" alt="Scribe" className="h-6 w-auto brightness-0 invert" />
                         </Link>
 
                         {/* Main copy */}
@@ -57,7 +57,7 @@ function Login() {
                                 <footer className="flex items-center gap-3">
                                     <div className="h-px w-8 bg-secondary-foreground/30" />
                                     <cite className="not-italic text-sm text-secondary-foreground/60 font-medium">
-                                        Paperback — curated since 2024
+                                        Scribe
                                     </cite>
                                 </footer>
                             </blockquote>
@@ -88,7 +88,7 @@ function Login() {
                     {/* Mobile header */}
                     <div className="flex items-center justify-between p-6 lg:hidden">
                         <Link href="/">
-                            <img src="/logo.svg" alt="Paperback" className="h-6 w-auto" />
+                            <img src="/logo.svg" alt="Scribe" className="h-6 w-auto" />
                         </Link>
                         <Link href="/register" className="text-xs font-semibold text-primary hover:underline">
                             Create account
